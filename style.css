@@ -14,7 +14,7 @@ body {
     border-radius: 8px;
 }
 
-h1, h2 {
+h1, h2, h3 {
     color: #333;
 }
 
@@ -24,6 +24,10 @@ p {
 }
 
 ul {
+    padding-left: 20px;
+}
+
+ol {
     padding-left: 20px;
 }
 
@@ -44,11 +48,4 @@ th, td {
 
 th {
     background-color: #f2f2f2;
-}
-
-.footer {
-    margin-top: 20px;
-    text-align: center;
-    font-size: 14px;
-    color: #777;
 }
