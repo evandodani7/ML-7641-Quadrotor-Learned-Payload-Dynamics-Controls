@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quadrotor ML Project Proposal</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="container">
+    <h1>ML 7641 Quadrotor Group Project Proposal</h1>
+    <p><strong>Authors:</strong> Dyllon Preston, Evan Dodani, Dennis Anthony, Ajay Tak, Xinyi Yang</p>
+    <p><strong>Date:</strong> February 2025</p>
+
+    <h2>Introduction</h2>
+    <p>Autonomous delivery drones have the potential to revolutionize logistics, enabling rapid transportation of critical supplies, such as medical deliveries in remote areas. A major challenge in drone-based delivery is the <strong>stabilization of tethered payloads</strong>, which introduces complex nonlinear dynamics.</p>
+
+    <h2>Datasets</h2>
+    <p>Our dataset will be generated from <strong>simulated quadrotor dynamics and trajectories</strong>, including:</p>
+    <ul>
+        <li><strong>Quadrotor state:</strong> Position, velocity, rotation, and rotational velocity.</li>
+        <li><strong>Tethered mass state:</strong> Position and velocity.</li>
+    </ul>
+
+    <h2>Problem Definition</h2>
+    <h3>Problem Statement</h3>
+    <p>How can <strong>machine learning</strong> be leveraged to improve the stability and control of a <strong>quadrotor-tethered payload system</strong> in the presence of disturbances and sensor uncertainties?</p>
+
+    <h3>Motivation</h3>
+    <p>Tethered payload systems are widely used in aerial transport, but <strong>stabilizing these systems remains an unsolved problem</strong>. Traditional control methods rely on <strong>model-based approaches</strong>, which struggle with real-world uncertainties. We propose that <strong>machine learning</strong> can improve reliability, robustness, and efficiency in drone-based delivery systems.</p>
+
+    <h2>Methods</h2>
+    <h3>1. Data Preprocessing</h3>
+    <ul>
+        <li><strong>Batching:</strong> Random batch selection for faster training.</li>
+        <li><strong>Tokenization:</strong> Converting observations into embeddings for the transformer model.</li>
+        <li><strong>Reward Normalization:</strong> Stabilizing the RL model with normalized rewards.</li>
+    </ul>
+
+    <h3>2. Reinforcement Learning - Proximal Policy Optimization (PPO)</h3>
+    <p>PPO will train the quadrotor to control a swinging payload while minimizing instability. Simulations with different initial conditions will be <strong>governed by a cost function</strong> to optimize learning.</p>
+
+    <h3>3. Supervised Learning - Transformer Model</h3>
+    <p>A <strong>transformer model</strong> will process past quadrotor dynamics to predict <strong>tethered payload movement</strong>, improving stability.</p>
+
+    <h3>4. Unsupervised Learning - Clustering for Stability</h3>
+    <p>Using <strong>K-means clustering</strong>, we aim to classify <strong>stable vs. unstable states</strong>. If K-means is insufficient due to data nonlinearity, we will explore other clustering methods.</p>
+
+    <h2>Expected Results & Discussion</h2>
+    <p>We will evaluate our models based on the <strong>average reward per episode</strong>, comparing different ML approaches:</p>
+
+    <table>
+        <tr>
+            <th>Experiment</th>
+            <th>RL Only</th>
+            <th>RL + Supervised</th>
+            <th>RL + Unsupervised</th>
+            <th>RL + Both</th>
+        </tr>
+        <tr>
+            <td>Avg Reward</td>
+            <td>X</td>
+            <td>Y</td>
+            <td>Z</td>
+            <td>W</td>
+        </tr>
+    </table>
+
+    <p>We expect:</p>
+    <ul>
+        <li><strong>Supervised learning</strong> to improve quadrotor stability by better predicting the tethered mass state.</li>
+        <li><strong>Unsupervised clustering</strong> to enhance stability classification.</li>
+        <li><strong>Reinforcement learning</strong> to optimize control policies for real-time stability.</li>
+    </ul>
+
+    <h2>References</h2>
+    <ol>
+        <li>J. Saunders, et al., "Autonomous aerial robotics for package delivery: A technical review," <i>Journal of Field Robotics</i>, 2024.</li>
+        <li>M. N. Marques, et al., "Tethered unmanned aerial vehicles—a systematic review," <i>Robotics</i>, 2023.</li>
+        <li>J. Hwangbo, et al., "Control of a quadrotor with reinforcement learning," <i>IEEE Robotics and Automation Letters</i>, 2017.</li>
+        <li>R. Giorgiani do Nascimento, et al., "Quadcopter control optimization through machine learning," <i>AIAA Scitech 2020 Forum</i>, 2020.</li>
+        <li>S. Tankasala and M. Pryor, "Accelerating trajectory generation for quadrotors using transformers," <i>Learning for Dynamics and Control Conference</i>, 2023.</li>
+    </ol>
+
+    <div class="footer">
+        <p>🔗 <a href="https://github.com/YOUR_USERNAME/quadrotor-ml-project">GitHub Repository</a></p>
+        <p>🔗 <a href="https://YOUR_USERNAME.github.io/quadrotor-ml-project">Live GitHub Pages Website</a></p>
+    </div>
+</div>
+
+</body>
+</html>
