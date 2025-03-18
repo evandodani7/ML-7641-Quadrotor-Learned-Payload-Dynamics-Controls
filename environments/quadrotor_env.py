@@ -11,7 +11,7 @@ class QuadPole2D():
         # Quadrotor parameters
         self.mq = 1.5             # Quadrotor mass                 (kg)
         self.mp = 0.5             # Payload mass                   (kg)
-        self.I  = 4e-1            # Quadrotor moment of inertia    (kg-m²)
+        self.I   = 4e-1            # Quadrotor moment of inertia   (kg-m²)
         self.Lq = 0.5             # Quadrotor arm length           (m)
         self.Lp = 0.75            # Rigid tether length            (m)
 
@@ -29,7 +29,7 @@ class QuadPole2D():
         self._zbounds = self.spatial_bounds[1]
 
         # Hover force per rotor
-        self.hover_force = (self.mass + self.load_mass)*self.gravity/2
+        self.hover_force = (self.mq + self.mp)*self.gravity/2
 
         # Initial state dictionary
         self.state_dict = {
@@ -328,8 +328,9 @@ class QuadPole2D():
         phi_dot_cost = state[9]**2                                       # Payload angular velocity cost: L2 norm
 
         # Compute the reward using the timestep-scaled cost terms
+        reward = 0
         reward += self.timestep * np.sum([
-            - 20.0*pos_cost,       
+            - 50.0*pos_cost,       
             - 0.5*vel_cost,       
             - theta_cost,    
             - 5*omega_cost,
@@ -446,9 +447,7 @@ class QuadPole2D():
         # --- Payload (Suspended Load) Rendering ---
         # Compute payload position using the pendulum angle.
         # Reconstruct phi from sin(phi) and cos(phi)
-        phi = np.arctan2(s_phi, c_phi)
-
-        Lp = self.tether_length
+        Lp = self.Lp
         payload_pos = pos + np.array([Lp * s_phi, -Lp * c_phi])
 
         # Draw the tether as a line from the quadrotor to the payload
