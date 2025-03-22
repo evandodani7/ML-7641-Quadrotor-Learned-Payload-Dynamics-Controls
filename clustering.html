@@ -25,6 +25,54 @@
       The <strong>second-level clustering</strong> then aggregates the state labels for each complete trajectory. Here, the temporal sequence is not considered as a strict order because the underlying physics is predominantly driven by instantaneous forces and momenta. Instead, summary statistics (mean, standard deviation, min, and max) over the entire trajectory capture the overall dynamic regime.<span style="color: red;">
         This two-step approach aligns with real-world physics where the system’s stability is determined by state configurations rather than the absolute time sequence.
       </span>
+
+
+    <!-- 3. Assumptions Session -->
+    <h2>Assumptions</h2>
+    <h3>Example: Trajectory A vs. Trajectory B</h3>
+
+    <h4>Trajectory A:</h4>
+    <p>
+    <strong>Early Phase:</strong> The system starts by swinging very rapidly—high angular velocities and large oscillations.<br>
+    <strong>Later Phase:</strong> It gradually slows down and stabilizes, showing lower angular velocities.
+    </p>
+
+    <h4>Trajectory B:</h4>
+    <p>
+    <strong>Early Phase:</strong> The system starts off calm with slow swinging—lower angular velocities and small oscillations.<br>
+    <strong>Later Phase:</strong> It then transitions to more vigorous swinging, reaching high angular velocities.
+    </p>
+
+    <h3>First-Level Clustering</h3>
+    <p>
+    <strong>What Happens:</strong><br>
+    Every snapshot (observation) in each trajectory is clustered based on its state (using features like positions, velocities, angles, etc.). For instance, observations with high angular velocity might end up in one cluster (let's call it the "rapid swing" state), while observations with low angular velocity might fall into another cluster (say, the "calm" state).
+    </p>
+    <p>
+    <strong>Key Point:</strong><br>
+    The clustering doesn't know anything about the time order. It simply labels each observation by its similarity in state. So, regardless of whether the high swing occurs at the beginning or the end, it will be labeled as "rapid swing."
+    </p>
+
+    <h3>Aggregation & Second-Level Clustering</h3>
+    <p>
+    <strong>Aggregation:</strong><br>
+    For each trajectory, you then create a histogram showing the percentage of time spent in each state. If Trajectory A spends 40% of its time in the "rapid swing" state and 60% in the "calm" state, and Trajectory B shows a similar distribution (40% rapid, 60% calm), the overall profile is similar—even though the order of these states is reversed.
+    </p>
+    <p>
+    <strong>Second-Level Clustering:</strong><br>
+    When you cluster these aggregated profiles, both trajectories will likely be grouped together because they share a similar overall state distribution.
+    </p>
+
+    <h3>Real-World Physics Interpretation</h3>
+    <p>
+    <strong>Energy or Dynamic Profile:</strong><br>
+    Even though Trajectory A and Trajectory B evolve differently over time (one starts fast then slows, the other starts slow then speeds up), their overall "energetic profile" might be similar. That is, they both experience the same proportion of high-energy (rapid swinging) and low-energy (calm) states.
+    </p>
+    <p>
+    <strong>Grouping Rationale:</strong><br>
+    In many physical systems, especially when analyzing control performance or stability over a full cycle, you might be more interested in the overall behavior (like average energy or time spent in unstable conditions) rather than the exact timing of state transitions.<br>
+    Example: Two flights might have different sequences of maneuvers, but if they both spend 40% of the time in aggressive maneuvers, they might be considered similar in terms of control challenge or energy usage.
+    </p>
     
     <!-- 3. Data and Preprocessing -->
     <h2>3. Data and Preprocessing</h2>
