@@ -9,6 +9,7 @@
 <body>
   <div class="container">
     <h1>Clustering for Stability - Unsupervised Model</h1>
+    <h1>Xinyi Yang</h1>
     
     <!-- 1. Explain the Problem -->
     <h2>1. Problem Explanation</h2>
@@ -221,7 +222,7 @@ df['state_cluster'] = kmeans_indiv.fit_predict(obs_scaled)
       <br>
       <em>
         <strong>The diagram shows:</strong><br>
-        - On the x-axis, you have the trajectory clusters (0, 1, 2, 3).<br>
+        - On the x-axis, we have the trajectory clusters (0, 1, 2, 3).<br>
         - Each bar in a cluster group shows the average proportion of time spent in one of the five first-level states (State 0 to State 4).<br>
         <strong>Physical Interpretation:</strong><br>
         Trajectory Cluster 0 might be dominated by one first-level state (say, State 1 or State 0) that corresponds to stable or near-equilibrium conditions, explaining why it has low maximum payload velocity. Trajectory Cluster 1 might show a higher proportion of a more “aggressive” state (like State 2 or State 4) that indicates large oscillations or strong maneuvers—consistent with the higher max φ̇ in the boxplot. Clusters 2 and 3 have mixed proportions, indicating moderate time in stable states and some time in more dynamic states.<br>
@@ -300,8 +301,11 @@ df['state_cluster'] = kmeans_indiv.fit_predict(obs_scaled)
     </p>
     <pre>
 score = silhouette_score(traj_features, traj_features['trajectory_cluster'])
+Silhouette Score: 0.5673632980159948
 score = calinski_harabasz_score(traj_features, traj_features['trajectory_cluster'])
+Calinski-Harabasz Index: 48.833523611795805
 score = davies_bouldin_score(traj_features, traj_features['trajectory_cluster'])
+Davies-Bouldin Index: 0.6192166444199758
     </pre>
     <p>
       The evaluation results indicate that the clusters are well separated and represent meaningful dynamic regimes. Physically, the clustering supports the idea that while instantaneous state measurements can be highly variable, the aggregated behavior over a trajectory captures the essential physics. Notably, the fact that the time ordering is not critical reinforces that the system’s stability is a function of its state configuration rather than its temporal evolution—a principle consistent with classical mechanics where forces and momentum determine system behavior.
