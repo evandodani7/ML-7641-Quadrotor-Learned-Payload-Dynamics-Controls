@@ -70,7 +70,7 @@
     </p>
     <p>
     <strong>Grouping Rationale:</strong><br>
-    In many physical systems, especially when analyzing control performance or stability over a full cycle, you might be more interested in the overall behavior (like average energy or time spent in unstable conditions) rather than the exact timing of state transitions.<br>
+    In many physical systems, especially when analyzing control performance or stability over a full cycle, we might be more interested in the overall behavior (like average energy or time spent in unstable conditions) rather than the exact timing of state transitions.<br>
     Example: Two flights might have different sequences of maneuvers, but if they both spend 40% of the time in aggressive maneuvers, they might be considered similar in terms of control challenge or energy usage.
     </p>
     
@@ -106,19 +106,52 @@ kmeans_indiv = KMeans(n_clusters=n_clusters, random_state=42)
 df['state_cluster'] = kmeans_indiv.fit_predict(obs_scaled)
     </pre>
     
-    <!-- 5. Visualization of the First Clustering Result -->
-    <h2>6. Visualization of First Clustering Results</h2>
+    <h2>5. Visualization of First Clustering Results</h2>
     <p>
-      The clustering outcome is visualized in several ways. For instance, a bar chart displays the distribution of observations across state clusters. Additionally, scatter plots (e.g., of angular velocities) illustrate how different clusters correspond to distinct dynamic modes.
+      The following visualizations provide insight into the first-level clustering of the quadrotor–tethered payload system. The clustering result data is shown below:
     </p>
     <pre>
-# Example Visualization: Bar Chart
-cluster_counts = df['state_cluster'].value_counts().sort_index()
-ax.bar(cluster_counts.index.astype(str), cluster_counts.values, color='skyblue')
-ax.set_xlabel("State Cluster")
-ax.set_ylabel("Number of Observations")
-ax.set_title("Distribution of Observations per State Cluster")
+    state_cluster
+    0       70
+    1    16849
+    2     1526
+    3     1090
+    4     1562
+    Name: count, dtype: int64
     </pre>
+    
+    <p>
+      <strong>Distribution of Payload Angular Velocity</strong><br>
+      <img src="clustering/distribution_payload_angular_vel.png" alt="Box-and-Whisker Plot for Payload Angular Velocity" style="max-width: 100%;">
+      <br>
+      <em>
+        The diagram shows: Each cluster (0–4) has a box-and-whisker plot for the payload’s angular velocity. Cluster 1 stands out with a large range and many outliers, suggesting that it encompasses a wide variety of swings—both positive and negative. Some clusters (e.g., 0, 2, 3, 4) have narrower distributions, indicating more specific or consistent angular velocities.
+        <br>
+        <strong>Physical Interpretation:</strong> Cluster 1 likely represents a broad or “transitional” state where the payload can swing aggressively in different directions. This could occur when the quadrotor is rapidly maneuvering or reacting to disturbances. Other clusters with narrower ranges (e.g., 0, 2, 3, 4) may correspond to more specialized dynamic modes—like near-stable hovering (lower swing) or consistent forward/backward motion.
+      </em>
+    </p>
+    
+    <p>
+      <strong>Scatter Plot: Quadrotor vs. Payload Angular Velocities</strong><br>
+      <img src="clustering/scatter_plot_angular_vel_quard_payload.png" alt="Scatter Plot of Angular Velocities" style="max-width: 100%;">
+      <br>
+      <em>
+        The diagram shows: Points are grouped by color (the assigned cluster) in the <em>θ̇–φ̇</em> plane. Cluster 1 (large group) tends to occupy a central band but can extend into high positive or negative payload velocities. Other clusters (2, 3, 4, 0) appear as distinct “clouds” or lobes, each capturing a particular relationship between quadrotor pitch velocity and payload swing velocity.
+        <br>
+        <strong>Physical Interpretation:</strong> Cluster 1’s broad coverage in the (<em>θ̇, φ̇</em>) space reinforces the idea that it captures many “in-between” or transitional states, ranging from mild to more extreme swinging. Clusters 2, 3, 4, and 0 might represent more specific maneuvers—for instance, a particular forward pitch velocity coupled with a corresponding payload swing, or a stable near-zero pitch with moderate payload oscillations. Each colored “cloud” effectively represents a distinct dynamic mode.
+      </em>
+    </p>
+    
+    <p>
+      <strong>Distribution per Cluster</strong><br>
+      <img src="clustering/distribution_per_cluster.png" alt="Distribution per Cluster" style="max-width: 100%;">
+      <br>
+      <em>
+        The diagram shows: Cluster 1 dominates the dataset, having by far the most observations. The remaining clusters each have fewer observations, with some significantly less frequent.
+        <br>
+        <strong>Physical Interpretation:</strong> The system spends most of its time in the dynamic regime labeled “Cluster 1,” which might be a “default” or “broad” operational state with frequent small corrections and occasional large swings. The other clusters occur less often, potentially capturing transient or more specialized behaviors (e.g., strong forward pitch, strong backward pitch, or near-zero motion states).
+      </em>
+    </p>
     
     <!-- 6. Showing the Result for Trajectory 0 -->
     <h2>7. Trajectory 0 Analysis</h2>
