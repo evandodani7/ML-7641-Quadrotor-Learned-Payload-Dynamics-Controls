@@ -155,16 +155,41 @@ df['state_cluster'] = kmeans_indiv.fit_predict(obs_scaled)
       </em>
     </p>
     
-    <!-- 6. Showing the Result for Trajectory 0 -->
-    <h2>7. Trajectory 0 Analysis</h2>
+    <h2>6. Trajectory 0 Analysis</h2>
     <p>
-      Trajectory 0 is isolated to inspect how the state clustering applies over time. Scatter plots of <code>Theta_dot</code> and <code>Phi_dot</code> versus time steps, colored by the assigned state cluster, reveal the temporal evolution of the dynamics. Furthermore, animations are generated for each state cluster within trajectory 0 to visually track the quadrotor-payload motion.
+      Trajectory 0 is isolated to inspect how the state clustering applies over time. The following visualizations illustrate both the temporal evolution and the dynamic behavior of the system:
     </p>
-    <pre>
-# Filtering trajectory 0 and visualizing
-df_0 = df[df['episode_id'] == 0].copy()
-sns.scatterplot(data=df_0, x='time_step', y='observation_6', hue='state_cluster')
-    </pre>
+    
+    <!-- Two Plots -->
+    <p>
+      <strong>Theta_dot vs. Time</strong><br>
+      <img src="clustering/trajectory0_time.png" alt="Theta_dot vs. Time for Trajectory 0" style="max-width: 100%;">
+    </p>
+    <p>
+      <strong>Phi_dot vs. Time</strong><br>
+      <img src="clustering/trajectory0_angular.png" alt="Phi_dot vs. Time for Trajectory 0" style="max-width: 100%;">
+    </p>
+    
+    <!-- Four GIF Animations -->
+    <p>
+      Additionally, the following animated GIFs capture the quadrotor-payload motion for different state clusters within Trajectory 0:
+    </p>
+    <p>
+      <strong>Cluster 1 Animation:</strong><br>
+      <img src="clustering/trajectory0_cluster1.gif" alt="Trajectory 0 Cluster 1 Animation" style="max-width: 100%;">
+    </p>
+    <p>
+      <strong>Cluster 2 Animation:</strong><br>
+      <img src="clustering/trajectory0_cluster2.gif" alt="Trajectory 0 Cluster 2 Animation" style="max-width: 100%;">
+    </p>
+    <p>
+      <strong>Cluster 3 Animation:</strong><br>
+      <img src="clustering/trajectory0_cluster3.gif" alt="Trajectory 0 Cluster 3 Animation" style="max-width: 100%;">
+    </p>
+    <p>
+      <strong>Cluster 4 Animation:</strong><br>
+      <img src="clustering/trajectory0_cluster4.gif" alt="Trajectory 0 Cluster 4 Animation" style="max-width: 100%;">
+    </p>
     
     <!-- 7. Second-Level Clustering -->
     <h2>8. Second-Level Clustering</h2>
