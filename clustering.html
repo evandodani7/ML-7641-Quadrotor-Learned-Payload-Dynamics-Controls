@@ -258,16 +258,6 @@ df['state_cluster'] = kmeans_indiv.fit_predict(obs_scaled)
     <!-- 9. Animated GIFs for Clustering Results -->
     <h2>10. Animated GIF Visualizations</h2>
     <p>
-      To further elucidate the dynamics, animated GIFs are generated for each cluster in trajectory 0 as well as for selected trajectories within each trajectory-level cluster. These animations render the quadrotor and payload in motion, allowing us to visually assess the dynamic behavior assigned to each cluster.
-    </p>
-    <pre>
-# Example: Animation for a given state cluster in trajectory 0
-animate_stage(df=df_0, obs_columns=obs_columns, cluster_id=cluster_id, filename=f"trajectory0_cluster{cluster_id}.gif")
-    </pre>
-    
-    <!-- 10. Clustering Evaluation and Physical Interpretation -->
-    <h2>10. Animated GIF Visualizations</h2>
-    <p>
       The following animated GIFs capture the dynamic behavior for different trajectory clusters and episodes.
     </p>
     
@@ -301,6 +291,24 @@ animate_stage(df=df_0, obs_columns=obs_columns, cluster_id=cluster_id, filename=
       <img src="clustering/trajCluster3_episode20.gif" alt="Trajectory Cluster 3, Episode 20" style="max-width: 100%;"><br>
       Episode 22:<br>
       <img src="clustering/trajCluster3_episode22.gif" alt="Trajectory Cluster 3, Episode 22" style="max-width: 100%;">
+    </p>
+    
+    <!-- 10. Clustering Evaluation and Physical Interpretation -->
+    <h2>11. Evaluation and Physical Interpretation</h2>
+    <p>
+      Standard clustering evaluation metrics (silhouette score, Calinski-Harabasz Index, and Davies-Bouldin Index) are computed to assess the effectiveness of both clustering levels. For example:
+    </p>
+    <pre>
+score = silhouette_score(traj_features, traj_features['trajectory_cluster'])
+score = calinski_harabasz_score(traj_features, traj_features['trajectory_cluster'])
+score = davies_bouldin_score(traj_features, traj_features['trajectory_cluster'])
+    </pre>
+    <p>
+      The evaluation results indicate that the clusters are well separated and represent meaningful dynamic regimes. Physically, the clustering supports the idea that while instantaneous state measurements can be highly variable, the aggregated behavior over a trajectory captures the essential physics. Notably, the fact that the time ordering is not critical reinforces that the system’s stability is a function of its state configuration rather than its temporal evolution—a principle consistent with classical mechanics where forces and momentum determine system behavior.
+    </p>
+    
+    <p>
+      <a href="index.html">Back to Main Project Proposal</a>
     </p>
   </div>
 </body>
