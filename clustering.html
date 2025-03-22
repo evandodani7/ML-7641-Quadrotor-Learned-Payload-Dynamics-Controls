@@ -196,28 +196,64 @@ df['state_cluster'] = kmeans_indiv.fit_predict(obs_scaled)
     <p>
       For trajectory-level analysis, state cluster labels from each trajectory are aggregated by computing normalized histograms and summary statistics (mean, std, min, max) for each observation feature. The resulting feature vector for each trajectory is then clustered using KMeans (with <code>n_clusters=4</code>) to discern overall dynamic regimes across trajectories.
     </p>
-    <pre>
-# Aggregating features per trajectory and applying second-level clustering
-trajectory_hist = df.groupby('episode_id')['state_cluster'] \
-                     .apply(lambda x: x.value_counts(normalize=True).sort_index()) \
-                     .unstack(fill_value=0)
-traj_stats = df.groupby('episode_id')[obs_columns].agg(['mean','std','min','max'])
-traj_stats.columns = ['_'.join(col) for col in traj_stats.columns]
-traj_features = trajectory_hist.merge(traj_stats, left_index=True, right_index=True)
-kmeans_traj = KMeans(n_clusters=4, random_state=42)
-traj_features['trajectory_cluster'] = kmeans_traj.fit_predict(traj_features)
-    </pre>
     
-    <!-- 8. Visualization of Second Clustering Results -->
-    <h2>9. Visualization of Second Clustering Results</h2>
+    <h2>7. Trajectory-Level Clustering Results</h2>
     <p>
-      The trajectory clusters are visualized through grouped bar charts showing the average state cluster proportions, boxplots of key dynamic metrics (e.g., maximum payload angular velocity), and scatter plots correlating the mean and maximum values of observations. These visualizations help reveal distinct dynamic regimes across trajectories.
+      The following results summarize the second-level (trajectory-level) clustering.
     </p>
     <pre>
-# Example: Grouped Bar Chart for Trajectory Clusters
-avg_cluster_proportions = traj_features.groupby('trajectory_cluster')[['0','1','2','3','4']].mean()
-ax.bar(x + (i - 2) * width, avg_cluster_proportions[col], width, label=f'State {col}')
+    trajectory_cluster
+    1    24
+    0    20
+    3     4
+    2     2
+    Name: count, dtype: int64
+    
+    Episodes in cluster 0 (traj_features): Index([1, 3, 10, 13, 16, 18, 19, 21, 24, 25, 26, 31, 32, 33, 36, 37, 39, 42, 43, 49], dtype='int64', name='episode_id')
+    Episodes in cluster 1 (traj_features): Index([0, 2, 4, 5, 6, 7, 8, 9, 11, 12, 14, 17, 23, 28, 29, 30, 35, 38, 40, 41, 44, 45, 46, 47], dtype='int64', name='episode_id')
+    Episodes in cluster 2 (traj_features): Index([15, 48], dtype='int64', name='episode_id')
+    Episodes in cluster 3 (traj_features): Index([20, 22, 27, 34], dtype='int64', name='episode_id')
     </pre>
+    
+    <p>
+      <strong>Average State Cluster Proportion by Trajectory Cluster</strong><br>
+      <img src="clustering/average_state_cluster_proportion_trajectory.png" alt="Average State Cluster Proportion by Trajectory Cluster" style="max-width: 100%;">
+      <br>
+      <em>
+        The diagram shows:<br>
+        - On the x-axis, you have the trajectory clusters (0, 1, 2, 3).<br>
+        - Each bar in a cluster group shows the average proportion of time spent in one of the five first-level states (State 0 to State 4).<br>
+        <strong>Physical Interpretation:</strong><br>
+        Trajectory Cluster 0 might be dominated by one first-level state (say, State 1 or State 0) that corresponds to stable or near-equilibrium conditions, explaining why it has low maximum payload velocity. Trajectory Cluster 1 might show a higher proportion of a more “aggressive” state (like State 2 or State 4) that indicates large oscillations or strong maneuvers—consistent with the higher max φ̇ in the boxplot. Clusters 2 and 3 have mixed proportions, indicating moderate time in stable states and some time in more dynamic states.<br>
+        <strong>Big Picture:</strong> This bar chart links the second-level clusters (entire trajectories) back to how often they occupy each local state (the first-level clusters). Essentially, it explains why certain trajectories have high or low maximum swings—because they spend more or less time in the dynamic states.
+      </em>
+    </p>
+    
+    <p>
+      <strong>Distribution of Maximum Payload Angular Velocity by Trajectory Cluster</strong><br>
+      <img src="clustering/angular_vel_payload_trajectory.png" alt="Distribution of Maximum Payload Angular Velocity by Trajectory Cluster" style="max-width: 100%;">
+      <br>
+      <em>
+        What You See:<br>
+        A boxplot for each trajectory cluster (0, 1, 2, 3) shows the distribution of maximum payload angular velocity across all trajectories in that cluster.<br>
+        <strong>Physical Interpretation:</strong><br>
+        Cluster 0 might have consistently low maximum values (the box is near zero), indicating that those trajectories rarely experience large payload swings—suggesting a more stable or gently maneuvering regime. In contrast, Cluster 1 shows significantly higher maximum values, meaning its trajectories encounter large payload swings at some point—possibly due to abrupt control inputs or disturbances. Clusters 2 and 3 have moderate or mixed distributions, reflecting occasional strong swings but not as consistently high as Cluster 1.<br>
+        <strong>Big Picture:</strong> This reaffirms that each trajectory cluster has distinct “peak” payload motion characteristics, reflecting how dynamically active or “unstable” each group of trajectories is.
+      </em>
+    </p>
+    
+    <p>
+      <strong>Average vs. Maximum Payload Angular Velocity per Trajectory</strong><br>
+      <img src="clustering/angular_vel_mean_max_trajectory.png" alt="Average vs. Maximum Payload Angular Velocity per Trajectory" style="max-width: 100%;">
+      <br>
+      <em>
+        What the Diagram Shows:<br>
+        Each point represents a trajectory, plotted by its average payload angular velocity (φ̇) on the x-axis and maximum payload angular velocity on the y-axis. The colors (0, 1, 2, 3) denote the different trajectory clusters from the second-level KMeans clustering.<br>
+        <strong>Physical Interpretation:</strong><br>
+        Cluster 0 (for example, orange) might exhibit relatively low mean and low maximum φ̇, suggesting that the payload rarely swings aggressively, so these trajectories are overall more stable. In contrast, Cluster 1 (blue) shows high maximum φ̇ and often a higher mean, indicating frequent or extreme payload swings, which might correspond to aggressive maneuvers or poor damping of oscillations. Clusters 2 and 3 (green and red) fall in between, reflecting moderate swings that are neither too extreme nor too minimal.<br>
+        <strong>Big Picture:</strong> This plot distinguishes trajectories that are “calm” (low average, low max) from those that are “aggressive” (high max, possibly high average), with some trajectories showing intermediate behavior.
+      </em>
+    </p>
     
     <!-- 9. Animated GIFs for Clustering Results -->
     <h2>10. Animated GIF Visualizations</h2>
