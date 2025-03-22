@@ -22,8 +22,9 @@
       We adopt a two-level clustering strategy. The <strong>first-level clustering</strong> (or state-level clustering) applies KMeans directly to individual observations, grouping them into several “states” (e.g., hovering, aggressive pitching, payload swinging). This step abstracts the instantaneous behavior of the system.
     </p>
     <p>
-      The <strong>second-level clustering</strong> then aggregates the state labels for each complete trajectory. Here, the temporal sequence is not considered as a strict order because the underlying physics is predominantly driven by instantaneous forces and momenta. Instead, summary statistics (mean, standard deviation, min, and max) over the entire trajectory capture the overall dynamic regime. This two-step approach aligns with real-world physics where the system’s stability is determined by state configurations rather than the absolute time sequence.
-    </p>
+      The <strong>second-level clustering</strong> then aggregates the state labels for each complete trajectory. Here, the temporal sequence is not considered as a strict order because the underlying physics is predominantly driven by instantaneous forces and momenta. Instead, summary statistics (mean, standard deviation, min, and max) over the entire trajectory capture the overall dynamic regime.<span style="color: red;">
+        This two-step approach aligns with real-world physics where the system’s stability is determined by state configurations rather than the absolute time sequence.
+      </span>
     
     <!-- 3. Data and Preprocessing -->
     <h2>3. Data and Preprocessing</h2>
