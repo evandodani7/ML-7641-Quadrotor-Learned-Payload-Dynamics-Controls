@@ -28,7 +28,7 @@
 
 
     <!-- 3. Assumptions Session -->
-    <h2>Assumptions</h2>
+    <h2>3. Assumptions</h2>
     <h3>Example: Trajectory A vs. Trajectory B</h3>
 
     <h4>Trajectory A:</h4>
@@ -75,7 +75,7 @@
     </p>
     
     <!-- 3. Data and Preprocessing -->
-    <h2>3. Data and Preprocessing</h2>
+    <h2>4. Data and Preprocessing</h2>
     <p>
       The dataset comprises 50 trajectories obtained from a quadrotor–tethered payload simulation. Each trajectory contains multiple time-step observations that include state variables such as position, velocity, rotation, and angular velocities. Prior to clustering, the following preprocessing steps are applied:
     </p>
@@ -95,7 +95,7 @@ df['time_step'] = df.groupby('episode_id').cumcount()
     </pre>
     
     <!-- 4. First-Level Clustering -->
-    <h2>4. First-Level Clustering</h2>
+    <h2>5. First-Level Clustering</h2>
     <p>
       KMeans is applied to the scaled observations with <code>n_clusters=5</code>. This clustering assigns a state label to each observation, capturing the instantaneous mode of the quadrotor and payload system.
     </p>
@@ -107,7 +107,7 @@ df['state_cluster'] = kmeans_indiv.fit_predict(obs_scaled)
     </pre>
     
     <!-- 5. Visualization of the First Clustering Result -->
-    <h2>5. Visualization of First Clustering Results</h2>
+    <h2>6. Visualization of First Clustering Results</h2>
     <p>
       The clustering outcome is visualized in several ways. For instance, a bar chart displays the distribution of observations across state clusters. Additionally, scatter plots (e.g., of angular velocities) illustrate how different clusters correspond to distinct dynamic modes.
     </p>
@@ -121,7 +121,7 @@ ax.set_title("Distribution of Observations per State Cluster")
     </pre>
     
     <!-- 6. Showing the Result for Trajectory 0 -->
-    <h2>6. Trajectory 0 Analysis</h2>
+    <h2>7. Trajectory 0 Analysis</h2>
     <p>
       Trajectory 0 is isolated to inspect how the state clustering applies over time. Scatter plots of <code>Theta_dot</code> and <code>Phi_dot</code> versus time steps, colored by the assigned state cluster, reveal the temporal evolution of the dynamics. Furthermore, animations are generated for each state cluster within trajectory 0 to visually track the quadrotor-payload motion.
     </p>
@@ -132,7 +132,7 @@ sns.scatterplot(data=df_0, x='time_step', y='observation_6', hue='state_cluster'
     </pre>
     
     <!-- 7. Second-Level Clustering -->
-    <h2>7. Second-Level Clustering</h2>
+    <h2>8. Second-Level Clustering</h2>
     <p>
       For trajectory-level analysis, state cluster labels from each trajectory are aggregated by computing normalized histograms and summary statistics (mean, std, min, max) for each observation feature. The resulting feature vector for each trajectory is then clustered using KMeans (with <code>n_clusters=4</code>) to discern overall dynamic regimes across trajectories.
     </p>
@@ -149,7 +149,7 @@ traj_features['trajectory_cluster'] = kmeans_traj.fit_predict(traj_features)
     </pre>
     
     <!-- 8. Visualization of Second Clustering Results -->
-    <h2>8. Visualization of Second Clustering Results</h2>
+    <h2>9. Visualization of Second Clustering Results</h2>
     <p>
       The trajectory clusters are visualized through grouped bar charts showing the average state cluster proportions, boxplots of key dynamic metrics (e.g., maximum payload angular velocity), and scatter plots correlating the mean and maximum values of observations. These visualizations help reveal distinct dynamic regimes across trajectories.
     </p>
@@ -160,7 +160,7 @@ ax.bar(x + (i - 2) * width, avg_cluster_proportions[col], width, label=f'State {
     </pre>
     
     <!-- 9. Animated GIFs for Clustering Results -->
-    <h2>9. Animated GIF Visualizations</h2>
+    <h2>10. Animated GIF Visualizations</h2>
     <p>
       To further elucidate the dynamics, animated GIFs are generated for each cluster in trajectory 0 as well as for selected trajectories within each trajectory-level cluster. These animations render the quadrotor and payload in motion, allowing us to visually assess the dynamic behavior assigned to each cluster.
     </p>
@@ -170,7 +170,7 @@ animate_stage(df=df_0, obs_columns=obs_columns, cluster_id=cluster_id, filename=
     </pre>
     
     <!-- 10. Clustering Evaluation and Physical Interpretation -->
-    <h2>10. Evaluation and Physical Interpretation</h2>
+    <h2>11. Evaluation and Physical Interpretation</h2>
     <p>
       Standard clustering evaluation metrics (silhouette score, Calinski-Harabasz Index, and Davies-Bouldin Index) are computed to assess the effectiveness of both clustering levels. For example:
     </p>
