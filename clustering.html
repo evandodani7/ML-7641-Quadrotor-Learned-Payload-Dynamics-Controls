@@ -9,11 +9,134 @@
 <body>
   <div class="container">
     <h1>Clustering for Stability - Unsupervised Model</h1>
+    
+    <!-- 1. Explain the Problem -->
+    <h2>1. Problem Explanation</h2>
     <p>
-      This section explains the clustering approach used to differentiate between the stable and unstable dynamics of the quadrotor. We begin with the use of K-means clustering to identify patterns, and further methods may be explored to address the nonlinearity of the data.
+      In the context of our quadrotor-tethered payload system, the primary challenge lies in addressing the nonlinear dynamics introduced by the swinging payload. The inherent instability caused by environmental disturbances and sensor uncertainties demands a robust method to characterize and eventually control the system’s dynamic behavior. Clustering is employed here as a data-driven means to discern distinct operational modes without explicitly modeling every physical nuance.
     </p>
-    <!-- Add more content as needed -->
-    <p><a href="index.html">Back to Main Project Proposal</a></p>
+    
+    <!-- 2. Rationale for Two-Level Clustering -->
+    <h2>2. Two-Level Clustering Approach</h2>
+    <p>
+      We adopt a two-level clustering strategy. The <strong>first-level clustering</strong> (or state-level clustering) applies KMeans directly to individual observations, grouping them into several “states” (e.g., hovering, aggressive pitching, payload swinging). This step abstracts the instantaneous behavior of the system.
+    </p>
+    <p>
+      The <strong>second-level clustering</strong> then aggregates the state labels for each complete trajectory. Here, the temporal sequence is not considered as a strict order because the underlying physics is predominantly driven by instantaneous forces and momenta. Instead, summary statistics (mean, standard deviation, min, and max) over the entire trajectory capture the overall dynamic regime. This two-step approach aligns with real-world physics where the system’s stability is determined by state configurations rather than the absolute time sequence.
+    </p>
+    
+    <!-- 3. Data and Preprocessing -->
+    <h2>3. Data and Preprocessing</h2>
+    <p>
+      The dataset comprises 50 trajectories obtained from a quadrotor–tethered payload simulation. Each trajectory contains multiple time-step observations that include state variables such as position, velocity, rotation, and angular velocities. Prior to clustering, the following preprocessing steps are applied:
+    </p>
+    <ul>
+      <li>Loading the dataset and converting column names to strings.</li>
+      <li>Selecting the observation columns and scaling them with <code>StandardScaler</code> (since KMeans is sensitive to scale).</li>
+      <li>Adding a synthetic <code>time_step</code> column per episode to maintain a record of observation order (even though time itself does not drive the clustering).</li>
+    </ul>
+    <pre>
+# Example: Data Preprocessing
+df = pd.read_csv('student_files/data/trajectory_id.csv')
+df.columns = df.columns.astype(str)
+obs_columns = [col for col in df.columns if col.startswith("observation_")]
+scaler = StandardScaler()
+obs_scaled = scaler.fit_transform(df[obs_columns])
+df['time_step'] = df.groupby('episode_id').cumcount()
+    </pre>
+    
+    <!-- 4. First-Level Clustering -->
+    <h2>4. First-Level Clustering</h2>
+    <p>
+      KMeans is applied to the scaled observations with <code>n_clusters=5</code>. This clustering assigns a state label to each observation, capturing the instantaneous mode of the quadrotor and payload system.
+    </p>
+    <pre>
+# First-Level Clustering (State-Level)
+n_clusters = 5
+kmeans_indiv = KMeans(n_clusters=n_clusters, random_state=42)
+df['state_cluster'] = kmeans_indiv.fit_predict(obs_scaled)
+    </pre>
+    
+    <!-- 5. Visualization of the First Clustering Result -->
+    <h2>5. Visualization of First Clustering Results</h2>
+    <p>
+      The clustering outcome is visualized in several ways. For instance, a bar chart displays the distribution of observations across state clusters. Additionally, scatter plots (e.g., of angular velocities) illustrate how different clusters correspond to distinct dynamic modes.
+    </p>
+    <pre>
+# Example Visualization: Bar Chart
+cluster_counts = df['state_cluster'].value_counts().sort_index()
+ax.bar(cluster_counts.index.astype(str), cluster_counts.values, color='skyblue')
+ax.set_xlabel("State Cluster")
+ax.set_ylabel("Number of Observations")
+ax.set_title("Distribution of Observations per State Cluster")
+    </pre>
+    
+    <!-- 6. Showing the Result for Trajectory 0 -->
+    <h2>6. Trajectory 0 Analysis</h2>
+    <p>
+      Trajectory 0 is isolated to inspect how the state clustering applies over time. Scatter plots of <code>Theta_dot</code> and <code>Phi_dot</code> versus time steps, colored by the assigned state cluster, reveal the temporal evolution of the dynamics. Furthermore, animations are generated for each state cluster within trajectory 0 to visually track the quadrotor-payload motion.
+    </p>
+    <pre>
+# Filtering trajectory 0 and visualizing
+df_0 = df[df['episode_id'] == 0].copy()
+sns.scatterplot(data=df_0, x='time_step', y='observation_6', hue='state_cluster')
+    </pre>
+    
+    <!-- 7. Second-Level Clustering -->
+    <h2>7. Second-Level Clustering</h2>
+    <p>
+      For trajectory-level analysis, state cluster labels from each trajectory are aggregated by computing normalized histograms and summary statistics (mean, std, min, max) for each observation feature. The resulting feature vector for each trajectory is then clustered using KMeans (with <code>n_clusters=4</code>) to discern overall dynamic regimes across trajectories.
+    </p>
+    <pre>
+# Aggregating features per trajectory and applying second-level clustering
+trajectory_hist = df.groupby('episode_id')['state_cluster'] \
+                     .apply(lambda x: x.value_counts(normalize=True).sort_index()) \
+                     .unstack(fill_value=0)
+traj_stats = df.groupby('episode_id')[obs_columns].agg(['mean','std','min','max'])
+traj_stats.columns = ['_'.join(col) for col in traj_stats.columns]
+traj_features = trajectory_hist.merge(traj_stats, left_index=True, right_index=True)
+kmeans_traj = KMeans(n_clusters=4, random_state=42)
+traj_features['trajectory_cluster'] = kmeans_traj.fit_predict(traj_features)
+    </pre>
+    
+    <!-- 8. Visualization of Second Clustering Results -->
+    <h2>8. Visualization of Second Clustering Results</h2>
+    <p>
+      The trajectory clusters are visualized through grouped bar charts showing the average state cluster proportions, boxplots of key dynamic metrics (e.g., maximum payload angular velocity), and scatter plots correlating the mean and maximum values of observations. These visualizations help reveal distinct dynamic regimes across trajectories.
+    </p>
+    <pre>
+# Example: Grouped Bar Chart for Trajectory Clusters
+avg_cluster_proportions = traj_features.groupby('trajectory_cluster')[['0','1','2','3','4']].mean()
+ax.bar(x + (i - 2) * width, avg_cluster_proportions[col], width, label=f'State {col}')
+    </pre>
+    
+    <!-- 9. Animated GIFs for Clustering Results -->
+    <h2>9. Animated GIF Visualizations</h2>
+    <p>
+      To further elucidate the dynamics, animated GIFs are generated for each cluster in trajectory 0 as well as for selected trajectories within each trajectory-level cluster. These animations render the quadrotor and payload in motion, allowing us to visually assess the dynamic behavior assigned to each cluster.
+    </p>
+    <pre>
+# Example: Animation for a given state cluster in trajectory 0
+animate_stage(df=df_0, obs_columns=obs_columns, cluster_id=cluster_id, filename=f"trajectory0_cluster{cluster_id}.gif")
+    </pre>
+    
+    <!-- 10. Clustering Evaluation and Physical Interpretation -->
+    <h2>10. Evaluation and Physical Interpretation</h2>
+    <p>
+      Standard clustering evaluation metrics (silhouette score, Calinski-Harabasz Index, and Davies-Bouldin Index) are computed to assess the effectiveness of both clustering levels. For example:
+    </p>
+    <pre>
+score = silhouette_score(traj_features, traj_features['trajectory_cluster'])
+score = calinski_harabasz_score(traj_features, traj_features['trajectory_cluster'])
+score = davies_bouldin_score(traj_features, traj_features['trajectory_cluster'])
+    </pre>
+    <p>
+      The evaluation results indicate that the clusters are well separated and represent meaningful dynamic regimes. Physically, the clustering supports the idea that while instantaneous state measurements can be highly variable, the aggregated behavior over a trajectory captures the essential physics. Notably, the fact that the time ordering is not critical reinforces that the system’s stability is a function of its state configuration rather than its temporal evolution—a principle consistent with classical mechanics where forces and momentum determine system behavior.
+    </p>
+    
+    <p>
+      <a href="index.html">Back to Main Project Proposal</a>
+    </p>
   </div>
 </body>
 </html>
