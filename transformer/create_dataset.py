@@ -22,8 +22,8 @@ class TrajectoryDataset(Dataset):
                 self.sequences.append(sequence)
                 self.labels.append(label)
         
-        self.sequences = torch.tensor(self.sequences, dtype=torch.float32)
-        self.labels = torch.tensor(self.labels, dtype=torch.float32)
+        self.sequences = torch.tensor(np.array(self.sequences), dtype=torch.float32)
+        self.labels = torch.tensor(np.array(self.labels), dtype=torch.float32)
 
     def __len__(self):
         return len(self.sequences)
@@ -58,7 +58,7 @@ def split_dataset(csv_file, L, train_ratio=0.8, val_ratio=0.1, test_ratio=0.1, s
     val_dataset = TrajectoryDataset(val_data, L)
     #test_dataset = TrajectoryDataset(test_data, L)
 
-    return train_dataset, val_dataset, test_data
+    return train_dataset, val_dataset, test_data, train_data
 
 # Usage
 #csv_file = "data.csv"

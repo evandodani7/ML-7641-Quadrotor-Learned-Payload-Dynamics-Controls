@@ -3,6 +3,11 @@ import torch.nn as nn
 import torch.optim as optim
 import math
 
+def add_time_feature(x):
+    seq_len = x.shape[1]
+    time_steps = torch.arange(0, seq_len, device=x.device).float().unsqueeze(0).unsqueeze(-1)
+    return torch.cat([x, time_steps.expand(x.shape[0], -1, -1)], dim=-1)  # Append time feature to last dimension
+
 class SinePositionalEncoding(nn.Module):
     def __init__(self, d_model, max_len=100):
         super().__init__()
@@ -78,6 +83,7 @@ class TransformerRegressor(nn.Module):
     def forward(self, state_action_seq):
         embeddings = self.input_encoder(state_action_seq)  # Encode input
         pos_embeddings = self.pos_encoder(embeddings) # add positional encoding
+        #pos_embeddings = add_time_feature(embeddings)
         transformer_out = self.transformer(pos_embeddings)[:, -1, :]  # Take only last time step embedding
         predicted_payload_state = self.output_decoder(transformer_out)  # Decode to payload state
         return predicted_payload_state

@@ -14,19 +14,22 @@ csv_file = "trajectory.csv"
 L = 0.75
 batch_size = 64
 learning_rate = 0.0001
-num_epochs = 20
+num_epochs = 30
 embedding_dim = 64
-num_heads = 2
-num_layers = 2
+num_heads = 4
+num_layers = 3
 ff_dim = 128
 state_action_dim = 9  # Features in the dataset (x,y,vx,vy,Sintheta,Costheta,thetadot,u1,u2)
 payload_dim = 2  # Output (x_payload, y_payload)
 
 # Load datasets
-train_dataset, val_dataset, test_data = split_dataset(csv_file, L)
+train_dataset, val_dataset, test_data, train_data = split_dataset(csv_file, L)
 
 with open("test_data.pkl", "wb") as f:
     pickle.dump(test_data, f)
+with open("train_data.pkl", "wb") as f:
+    pickle.dump(train_data, f)
+
 print("Test dataset saved successfully.")
 
 # Create DataLoaders
@@ -38,7 +41,7 @@ val_loader = DataLoader(val_dataset, batch_size=batch_size, shuffle=False)
 print("datasets created")
 # Model, loss, optimizer
 model = TransformerRegressor(state_action_dim, payload_dim, embedding_dim, num_heads, num_layers, ff_dim)
-criterion = nn.MSELoss()
+criterion = nn.SmoothL1Loss(beta=0.01)
 optimizer = optim.Adam(model.parameters(), lr=learning_rate, weight_decay=1e-3)
 print("model created")
 # Training loop
