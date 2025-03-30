@@ -101,7 +101,7 @@
     <h3>Output and Training</h3>
     <ul>
         <li><strong>Prediction:</strong> The output decoder is a linear layer that maps the final embedding to a 2-dimensional payload state (x and y positions).</li>
-        <li><strong>Loss Function:</strong> The model is trained using the Smooth L1 Loss with a beta value of 0.01.</li>
+        <li><strong>Loss Function:</strong> The model is trained using the Smooth L1 Loss with a beta value of 0.01. Initially we tried MSE loss, but the performnace was poor.</li>
         <li><strong>Optimizer:</strong> Adam optimizer is used with a learning rate of 0.0001 and a weight decay of 1e-3.</li>
     </ul>
   </section>
@@ -109,8 +109,22 @@
   <section id="results">
     <h2>Results</h2>
     <p><strong>Test Setup and Visualization:</strong></p>
-    <p>Test dataset is loaded from a pickle file containing pre-split episodes. For each test episode, the model predicts the payload state by processing overlapping sequences.</p>
-    <p>For each test episode, both the ground truth payload trajectory and the model’s predicted trajectory are plotted on the same graph.</p>
+    <ul>
+        <li><strong>Test Data:</strong>The test dataset is loaded from a pickle file containing pre-split episodes.</li>
+        <li><strong>Inference:</strong>For each test episode, the model predicts the payload state by processing overlapping sequences extracted in a sliding-window fashion.</li>
+        <li><strong>Visualization:</strong></li>
+            <ul>
+                <li>For each test episode, both the ground truth payload trajectory and the model’s predicted trajectory are plotted on the same graph.</li>
+                <div style="text-align: center;">
+                    <img src="transformer/test2.png" alt="test2" width="1000">
+                    <p><em>Figure 1: Visualization of Predicted and Ground Truth payload trajectories for Test Episodes 1 to 10</em></p>
+                </div>
+                <div style="text-align: center;">
+                    <img src="transformer/test1.png" alt="test1" width="1000">
+                    <p><em>Figure 2: Visualization of Predicted and Ground Truth payload trajectories for Test Episodes 11 to 20</em></p>
+                </div>
+            </ul>
+    </ul>
   </section>
 
   <section id="future-work">
