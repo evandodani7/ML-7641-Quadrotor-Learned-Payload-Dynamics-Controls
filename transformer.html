@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Transformer-Based Payload Prediction Documentation</title>
+  <title>Quadrotor Payload Prediction</title>
   <style>
     body {
       font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
@@ -38,7 +38,6 @@
       color: #555;
     }
   </style>
-  <!-- MathJax for LaTeX rendering -->
   <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
   <script id="MathJax-script" async
     src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js">
@@ -46,119 +45,69 @@
 </head>
 <body>
   <header>
-    <h1>Transformer-Based Payload Prediction Documentation</h1>
-    <p>
-      This document provides an overview of the transformer-based model for predicting payload states from quadrotor states and control actions. The project leverages simulated trajectory data generated from a 2D quadrotor with a payload (pendulum) to train a supervised regression model.
-    </p>
+    <h1>Quadrotor Payload Prediction</h1>
   </header>
 
   <section id="introduction">
-    <h2>0. Introduction</h2>
-    <p>
-      The goal of this project is to predict the final payload state—specifically the \(x\) and \(y\) positions—using a sequence of quadrotor states and control actions. The trajectories used for training are generated from a simulator modeling a 2D quadrotor attached to a pendulum.
-    </p>
-    <p>
-      The model is based on a Transformer architecture which has shown promise in sequence-based prediction tasks. In this setup, sequences of 10 time steps are used to generate predictions using a sliding window approach.
-    </p>
+    <h2>Introduction</h2>
+    <p>In this work, we address the problem of predicting the payload (pendulum) states given a series of quadrotor states and control actions. The system is modeled as a 2D quadrotor with an attached pendulum, and trajectories are generated using a simulator. The aim is to leverage a Transformer-based regression model to predict the final payload state—specifically, the x and y positions—based on a sequence of past states and actions.</p>
   </section>
 
   <section id="dataset">
-    <h2>1. Dataset</h2>
-    <h3>1.1 Data Composition</h3>
+    <h2>Dataset</h2>
+    <p>Our dataset consists of trajectories extracted from simulated flights. Each trajectory is composed of:</p>
     <ul>
-      <li><strong>Trajectories:</strong> Collected from simulation episodes.</li>
-      <li><strong>Quadrotor States (7 features):</strong> Includes position, velocity, and orientation components.</li>
-      <li><strong>Pendulum States (3 features):</strong> Used to compute the payload state.</li>
-      <li><strong>Actions (2 features):</strong> Control inputs applied to the quadrotor.</li>
-    </ul>
-    <h3>1.2 Dataset Creation and Preprocessing</h3>
-    <ul>
-      <li>
-        <strong>Sequence Extraction:</strong> Each episode is divided into overlapping sequences of 10 time steps.
-      </li>
-      <li>
-        <strong>Label Computation:</strong> The final state in each sequence is used to compute the payload state as follows:
-        <div class="equation">
-          \( x_{\text{pend}} = x + L \times \cos(\phi) \)<br>
-          \( y_{\text{pend}} = y + L \times \sin(\phi) \)
-        </div>
-      </li>
-      <li>
-        <strong>Data Splitting:</strong> Episodes are shuffled and split into training, validation, and test sets to ensure reproducibility.
-      </li>
-      <li>
-        <strong>Batching:</strong> PyTorch's DataLoader is used for batching and shuffling during training.
-      </li>
+      <li><strong>Quadrotor states (7 features)</strong>: Position (x, y), velocity (vx, vy), and orientation-related states (sine, cosine of the angle, and angular velocity).</li>
+      <li><strong>Pendulum states (3 features)</strong>: Though the code indirectly uses these to compute the payload’s final position.</li>
+      <li><strong>Actions (2 features)</strong>: Representing the control inputs applied to the quadrotor.</li>
     </ul>
   </section>
 
-  <section id="transformer-model">
-    <h2>2. Transformer Model</h2>
-    <h3>2.1 Model Architecture</h3>
+  <section id="data-preprocessing">
+    <h2>Data Creation and Preprocessing</h2>
+    <p><strong>Trajectory Generation:</strong> Each CSV file row is assumed to be tagged with an episode ID. For every episode, sequences of 10 time steps are created.</p>
+    <p><strong>Sequence Extraction:</strong> The input sequence is built by extracting 9 features (7 quadrotor states and 2 pendulum-related states) for every time step. The label is generated using the final state of the sequence where the payload’s position is computed as:</p>
+    <div class="equation">x_{pend} = x + L \times \cos(\phi)</div>
+    <div class="equation">y_{pend} = y + L \times \sin(\phi)</div>
+    <p>Here, <strong>L</strong> is a constant representing the pendulum length.</p>
+  </section>
+
+  <section id="model">
+    <h2>Transformer Model</h2>
+    <h3>Input and Encoding</h3>
+    <p><strong>Input Shape:</strong> The model accepts a sequence of 10 time steps with 9 features per step.</p>
+    <p><strong>Input Encoder:</strong> A fully connected layer projects the 9-dimensional input into a higher-dimensional embedding (embedding size = 128). A 2D BatchNorm is applied to normalize the encoded sequence.</p>
+    <p><strong>Positional Encoding:</strong> A sine-based positional encoding is added to the embeddings to incorporate time step information.</p>
+
+    <h3>Transformer Architecture</h3>
     <ul>
-      <li>
-        <strong>Input:</strong> A sequence of 10 time steps, each with 9 features (7 quadrotor states and 2 pendulum-related features).
-      </li>
-      <li>
-        <strong>Input Encoder:</strong> A fully connected layer maps the 9-dimensional input into a 128-dimensional embedding. A BatchNorm2d layer normalizes the embeddings.
-      </li>
-      <li>
-        <strong>Positional Encoding:</strong> A sine-based positional encoding is added to incorporate temporal order.
-      </li>
-      <li>
-        <strong>Transformer Encoder:</strong> Comprises 8 layers, each with 4 attention heads. The feedforward network within each layer has a dimension of 128.
-      </li>
-      <li>
-        <strong>Output Decoder:</strong> A linear layer transforms the final time step embedding into a 2-dimensional prediction representing the payload state.
-      </li>
+      <li><strong>Number of Layers:</strong> 8 Transformer encoder layers.</li>
+      <li><strong>Number of Heads:</strong> Each layer uses 4 attention heads.</li>
+      <li><strong>Feedforward Network:</strong> The dimension of the feedforward network is set to 128.</li>
     </ul>
-    <h3>2.2 Training Details</h3>
-    <ul>
-      <li>
-        <strong>Loss Function:</strong> Smooth L1 Loss with beta set to 0.01.
-      </li>
-      <li>
-        <strong>Optimizer:</strong> Adam optimizer with a learning rate of 0.0001 and a weight decay of 1e-3.
-      </li>
-      <li>
-        <strong>Horizon Length:</strong> 10 time steps per sequence.
-      </li>
-    </ul>
+  </section>
+
+  <section id="training">
+    <h2>Output and Training</h2>
+    <p><strong>Prediction:</strong> The output decoder is a linear layer that maps the final embedding to a 2-dimensional payload state (x and y positions).</p>
+    <p><strong>Loss Function:</strong> The model is trained using the Smooth L1 Loss with a beta value of 0.01.</p>
+    <p><strong>Optimizer:</strong> Adam optimizer is used with a learning rate of 0.0001 and a weight decay of 1e-3.</p>
   </section>
 
   <section id="results">
-    <h2>3. Results</h2>
-    <p>
-      The model is evaluated on a test set where predictions for the payload state are generated from the sliding window sequences extracted from each test episode.
-    </p>
-    <p>
-      The performance is visualized by plotting the ground truth payload trajectory alongside the model's predicted trajectory. The plots illustrate the accuracy of predictions across multiple test episodes.
-    </p>
-    <div style="text-align: center;">
-      <img src="images/trajectory_comparison.png" alt="Trajectory Comparison" width="800">
-      <p><em>Figure 1: Comparison of true vs. predicted payload trajectories for test episodes.</em></p>
-    </div>
+    <h2>Results</h2>
+    <p><strong>Test Setup and Visualization:</strong></p>
+    <p>Test dataset is loaded from a pickle file containing pre-split episodes. For each test episode, the model predicts the payload state by processing overlapping sequences.</p>
+    <p>For each test episode, both the ground truth payload trajectory and the model’s predicted trajectory are plotted on the same graph.</p>
   </section>
 
   <section id="future-work">
-    <h2>4. Future Work</h2>
+    <h2>Future Work</h2>
     <ul>
-      <li>
-        <strong>Hyperparameter Tuning:</strong> Systematic analysis of different model sizes, number of layers, and attention heads.
-      </li>
-      <li>
-        <strong>Extended Prediction Horizon:</strong> Instead of predicting only the final payload state, future work will explore multiple future predictions to enhance performance.
-      </li>
-      <li>
-        <strong>Improved Preprocessing:</strong> Further refinement of sequence extraction and data normalization techniques.
-      </li>
+      <li><strong>Hyperparameter Analysis:</strong> Exploring the impact of different model sizes, layers, attention heads, and horizon lengths.</li>
+      <li><strong>Extended Predictions:</strong> Adapting the model to output multiple future payload states.</li>
+      <li><strong>Performance Improvements:</strong> Investigating multi-step prediction strategies and advanced preprocessing techniques.</li>
     </ul>
   </section>
-
-  <footer>
-    <p class="note">
-      Transformer-Based Payload Prediction Documentation &mdash; A concise overview of the project, including dataset preparation, model architecture, results, and future directions.
-    </p>
-  </footer>
 </body>
 </html>
