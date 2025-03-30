@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Clustering for Stability - Unsupervised Model</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <h1>Clustering for Stability - Unsupervised Model</h1>
+    <h1>Xinyi Yang</h1>
+    
+    <!-- 1. Explain the Problem -->
+    <h2>1. Problem Explanation</h2>
+    <p>
+      In the context of our quadrotor-tethered payload system, the primary challenge lies in addressing the nonlinear dynamics introduced by the swinging payload. The inherent instability caused by environmental disturbances and sensor uncertainties demands a robust method to characterize and eventually control the system’s dynamic behavior. Clustering is employed here as a data-driven means to discern distinct operational modes without explicitly modeling every physical nuance.
+    </p>
+    
+    <!-- 2. Rationale for Two-Level Clustering -->
+    <h2>2. Two-Level Clustering Approach</h2>
+    <p>
+      We adopt a two-level clustering strategy. The <strong>first-level clustering</strong> (or state-level clustering) applies KMeans directly to individual observations, grouping them into several “states” (e.g., hovering, aggressive pitching, payload swinging). This step abstracts the instantaneous behavior of the system.
+    </p>
+    <p>
+      The <strong>second-level clustering</strong> then aggregates the state labels for each complete trajectory. Here, the temporal sequence is not considered as a strict order because the underlying physics is predominantly driven by instantaneous forces and momenta. Instead, summary statistics (mean, standard deviation, min, and max) over the entire trajectory capture the overall dynamic regime.<span style="color: red;">
+        This two-step approach aligns with real-world physics where the system’s stability is determined by state configurations rather than the absolute time sequence.
+      </span>
+
+
+    <!-- 3. Assumptions Session -->
+    <h2>3. Assumptions</h2>
+    <h3>Example: Trajectory A vs. Trajectory B</h3>
+
+    <h4>Trajectory A:</h4>
+    <p>
+    <strong>Early Phase:</strong> The system starts by swinging very rapidly—high angular velocities and large oscillations.<br>
+    <strong>Later Phase:</strong> It gradually slows down and stabilizes, showing lower angular velocities.
+    </p>
+
+    <h4>Trajectory B:</h4>
+    <p>
+    <strong>Early Phase:</strong> The system starts off calm with slow swinging—lower angular velocities and small oscillations.<br>
+    <strong>Later Phase:</strong> It then transitions to more vigorous swinging, reaching high angular velocities.
+    </p>
+
+    <h3>First-Level Clustering</h3>
+    <p>
+    <strong>What Happens:</strong><br>
+    Every snapshot (observation) in each trajectory is clustered based on its state (using features like positions, velocities, angles, etc.). For instance, observations with high angular velocity might end up in one cluster (let's call it the "rapid swing" state), while observations with low angular velocity might fall into another cluster (say, the "calm" state).
+    </p>
+    <p>
+    <strong>Key Point:</strong><br>
+    The clustering doesn't know anything about the time order. It simply labels each observation by its similarity in state. So, regardless of whether the high swing occurs at the beginning or the end, it will be labeled as "rapid swing."
+    </p>
+
+    <h3>Aggregation & Second-Level Clustering</h3>
+    <p>
+    <strong>Aggregation:</strong><br>
+    For each trajectory, we then create a histogram showing the percentage of time spent in each state. If Trajectory A spends 40% of its time in the "rapid swing" state and 60% in the "calm" state, and Trajectory B shows a similar distribution (40% rapid, 60% calm), the overall profile is similar—even though the order of these states is reversed.
+    </p>
+    <p>
+    <strong>Second-Level Clustering:</strong><br>
+    When we cluster these aggregated profiles, both trajectories will likely be grouped together because they share a similar overall state distribution.
+    </p>
+
+    <h3>Real-World Physics Interpretation</h3>
+    <p>
+    <strong>Energy or Dynamic Profile:</strong><br>
+    Even though Trajectory A and Trajectory B evolve differently over time (one starts fast then slows, the other starts slow then speeds up), their overall "energetic profile" might be similar. That is, they both experience the same proportion of high-energy (rapid swinging) and low-energy (calm) states.
+    </p>
+    <p>
+    <strong>Grouping Rationale:</strong><br>
+    In many physical systems, especially when analyzing control performance or stability over a full cycle, we might be more interested in the overall behavior (like average energy or time spent in unstable conditions) rather than the exact timing of state transitions.<br>
+    Example: Two flights might have different sequences of maneuvers, but if they both spend 40% of the time in aggressive maneuvers, they might be considered similar in terms of control challenge or energy usage.
+    </p>
+    
+    <!-- 3. Data and Preprocessing -->
+    <h2>4. Data and Preprocessing</h2>
+    <p>
+      The dataset comprises 50 trajectories obtained from a quadrotor–tethered payload simulation. Each trajectory contains multiple time-step observations that include state variables such as position, velocity, rotation, and angular velocities. Prior to clustering, the following preprocessing steps are applied:
+    </p>
+    <ul>
+      <li>Loading the dataset and converting column names to strings.</li>
+      <li>Selecting the observation columns and scaling them with <code>StandardScaler</code> (since KMeans is sensitive to scale).</li>
+      <li>Adding a synthetic <code>time_step</code> column per episode to maintain a record of observation order (even though time itself does not drive the clustering).</li>
+    </ul>
+    <pre>
+# Example: Data Preprocessing
+df = pd.read_csv('student_files/data/trajectory_id.csv')
+df.columns = df.columns.astype(str)
+obs_columns = [col for col in df.columns if col.startswith("observation_")]
+scaler = StandardScaler()
+obs_scaled = scaler.fit_transform(df[obs_columns])
+df['time_step'] = df.groupby('episode_id').cumcount()
+    </pre>
+    
+    <!-- 4. First-Level Clustering -->
+    <h2>5. First-Level Clustering</h2>
+    <p>
+      KMeans is applied to the scaled observations with <code>n_clusters=5</code>. This clustering assigns a state label to each observation, capturing the instantaneous mode of the quadrotor and payload system.
+    </p>
+    <pre>
+# First-Level Clustering (State-Level)
+n_clusters = 5
+kmeans_indiv = KMeans(n_clusters=n_clusters, random_state=42)
+df['state_cluster'] = kmeans_indiv.fit_predict(obs_scaled)
+    </pre>
+    
+    <h2>5. Visualization of First Clustering Results</h2>
+    <p>
+      The following visualizations provide insight into the first-level clustering of the quadrotor–tethered payload system. The clustering result data is shown below:
+    </p>
+    <pre>
+    state_cluster
+    0       70
+    1    16849
+    2     1526
+    3     1090
+    4     1562
+    Name: count, dtype: int64
+    </pre>
+    <p>
+        <strong>Distribution per Cluster</strong><br>
+        <img src="clustering/distribution_per_cluster.png" alt="Distribution per Cluster" style="max-width: 100%;">
+        <br>
+        <em>
+            <br>
+            <strong>The diagram shows:</strong> Cluster 1 dominates the dataset, having by far the most observations. The remaining clusters each have fewer observations, with some significantly less frequent.
+          <br>
+          <strong>Physical Interpretation:</strong> The system spends most of its time in the dynamic regime labeled “Cluster 1,” which might be a “default” or “broad” operational state with frequent small corrections and occasional large swings. The other clusters occur less often, potentially capturing transient or more specialized behaviors (e.g., strong forward pitch, strong backward pitch, or near-zero motion states).
+        </em>
+    </p>
+
+    <p>
+      <strong>Distribution of Payload Angular Velocity</strong><br>
+      <img src="clustering/distribution_payload_angular_vel.png" alt="Box-and-Whisker Plot for Payload Angular Velocity" style="max-width: 100%;">
+      <br>
+      <em>
+        <br>
+        <strong>The diagram shows:</strong>  Each cluster (0–4) has a box-and-whisker plot for the payload’s angular velocity. Cluster 1 stands out with a large range and many outliers, suggesting that it encompasses a wide variety of swings—both positive and negative. Some clusters (e.g., 0, 2, 3, 4) have narrower distributions, indicating more specific or consistent angular velocities.
+        <br>
+        <strong>Physical Interpretation:</strong> Cluster 1 likely represents a broad or “transitional” state where the payload can swing aggressively in different directions. This could occur when the quadrotor is rapidly maneuvering or reacting to disturbances. Other clusters with narrower ranges (e.g., 0, 2, 3, 4) may correspond to more specialized dynamic modes—like near-stable hovering (lower swing) or consistent forward/backward motion.
+      </em>
+    </p>
+    
+    <p>
+      <strong>Scatter Plot: Quadrotor vs. Payload Angular Velocities</strong><br>
+      <img src="clustering/scatter_plot_angular_vel_quard_payload.png" alt="Scatter Plot of Angular Velocities" style="max-width: 100%;">
+      <br>
+      <em>
+        <br>
+        <strong>The diagram shows:</strong> Points are grouped by color (the assigned cluster) in the <em>θ̇–φ̇</em> plane. Cluster 1 (large group) tends to occupy a central band but can extend into high positive or negative payload velocities. Other clusters (2, 3, 4, 0) appear as distinct “clouds” or lobes, each capturing a particular relationship between quadrotor pitch velocity and payload swing velocity.
+        <br>
+        <strong>Physical Interpretation:</strong> Cluster 1’s broad coverage in the (<em>θ̇, φ̇</em>) space reinforces the idea that it captures many “in-between” or transitional states, ranging from mild to more extreme swinging. Clusters 2, 3, 4, and 0 might represent more specific maneuvers—for instance, a particular forward pitch velocity coupled with a corresponding payload swing, or a stable near-zero pitch with moderate payload oscillations. Each colored “cloud” effectively represents a distinct dynamic mode.
+      </em>
+    </p>
+    
+    <h2>6. Trajectory 0 Analysis</h2>
+    <p>
+      Trajectory 0 is isolated to inspect how the state clustering applies over time. The following visualizations illustrate both the temporal evolution and the dynamic behavior of the system:
+    </p>
+    
+    <!-- Two Plots -->
+    <p>
+      <strong>Theta_dot vs. Time</strong><br>
+      <img src="clustering/trajectory0_time.png" alt="Theta_dot vs. Time for Trajectory 0" style="max-width: 100%;">
+    </p>
+    <p>
+      <strong>Phi_dot vs. Time</strong><br>
+      <img src="clustering/trajectory0_angular.png" alt="Phi_dot vs. Time for Trajectory 0" style="max-width: 100%;">
+    </p>
+    
+    <!-- Four GIF Animations -->
+    <p>
+      Additionally, the following animated GIFs capture the quadrotor-payload motion for different state clusters within Trajectory 0:
+    </p>
+    <p>
+      <strong>Cluster 1 Animation:</strong><br>
+      <img src="clustering/trajectory0_cluster1.gif" alt="Trajectory 0 Cluster 1 Animation" style="max-width: 100%;">
+    </p>
+    <p>
+      <strong>Cluster 2 Animation:</strong><br>
+      <img src="clustering/trajectory0_cluster2.gif" alt="Trajectory 0 Cluster 2 Animation" style="max-width: 100%;">
+    </p>
+    <p>
+      <strong>Cluster 3 Animation:</strong><br>
+      <img src="clustering/trajectory0_cluster3.gif" alt="Trajectory 0 Cluster 3 Animation" style="max-width: 100%;">
+    </p>
+    <p>
+      <strong>Cluster 4 Animation:</strong><br>
+      <img src="clustering/trajectory0_cluster4.gif" alt="Trajectory 0 Cluster 4 Animation" style="max-width: 100%;">
+    </p>
+    
+    <!-- 7. Second-Level Clustering -->
+    <h2>8. Second-Level Clustering</h2>
+    <p>
+      For trajectory-level analysis, state cluster labels from each trajectory are aggregated by computing normalized histograms and summary statistics (mean, std, min, max) for each observation feature. The resulting feature vector for each trajectory is then clustered using KMeans (with <code>n_clusters=4</code>) to discern overall dynamic regimes across trajectories.
+    </p>
+    
+    <h2>7. Trajectory-Level Clustering Results</h2>
+    <p>
+      The following results summarize the second-level (trajectory-level) clustering.
+    </p>
+    <pre>
+    trajectory_cluster
+    1    24
+    0    20
+    3     4
+    2     2
+    Name: count, dtype: int64
+    
+    Episodes in cluster 0 (traj_features): <br>Index([1, 3, 10, 13, 16, 18, 19, 21, 24, 25, 26, 31, 32, 33, 36, 37, 39, 42, 43, 49])
+    Episodes in cluster 1 (traj_features): <br>Index([0, 2, 4, 5, 6, 7, 8, 9, 11, 12, 14, 17, 23, 28, 29, 30, 35, 38, 40, 41, 44, 45, 46, 47])
+    Episodes in cluster 2 (traj_features): <br>Index([15, 48])
+    Episodes in cluster 3 (traj_features): <br>Index([20, 22, 27, 34])
+    </pre>
+    
+    <p>
+      <strong>Average State Cluster Proportion by Trajectory Cluster</strong><br>
+      <img src="clustering/average_state_cluster_proportion_trajectory.png" alt="Average State Cluster Proportion by Trajectory Cluster" style="max-width: 100%;">
+      <br>
+      <em>
+        <strong>The diagram shows:</strong><br>
+        - On the x-axis, we have the trajectory clusters (0, 1, 2, 3).<br>
+        - Each bar in a cluster group shows the average proportion of time spent in one of the five first-level states (State 0 to State 4).<br>
+        <strong>Physical Interpretation:</strong><br>
+        Trajectory Cluster 0 might be dominated by one first-level state (say, State 1 or State 0) that corresponds to stable or near-equilibrium conditions, explaining why it has low maximum payload velocity. Trajectory Cluster 1 might show a higher proportion of a more “aggressive” state (like State 2 or State 4) that indicates large oscillations or strong maneuvers—consistent with the higher max φ̇ in the boxplot. Clusters 2 and 3 have mixed proportions, indicating moderate time in stable states and some time in more dynamic states.<br>
+        <strong>Big Picture:</strong> This bar chart links the second-level clusters (entire trajectories) back to how often they occupy each local state (the first-level clusters). Essentially, it explains why certain trajectories have high or low maximum swings—because they spend more or less time in the dynamic states.
+      </em>
+    </p>
+    
+    <p>
+      <strong>Distribution of Maximum Payload Angular Velocity by Trajectory Cluster</strong><br>
+      <img src="clustering/angular_vel_payload_trajectory.png" alt="Distribution of Maximum Payload Angular Velocity by Trajectory Cluster" style="max-width: 100%;">
+      <br>
+      <em>
+        <strong>The diagram shows:</strong><br>
+        A boxplot for each trajectory cluster (0, 1, 2, 3) shows the distribution of maximum payload angular velocity across all trajectories in that cluster.<br>
+        <strong>Physical Interpretation:</strong><br>
+        Cluster 0 might have consistently low maximum values (the box is near zero), indicating that those trajectories rarely experience large payload swings—suggesting a more stable or gently maneuvering regime. In contrast, Cluster 1 shows significantly higher maximum values, meaning its trajectories encounter large payload swings at some point—possibly due to abrupt control inputs or disturbances. Clusters 2 and 3 have moderate or mixed distributions, reflecting occasional strong swings but not as consistently high as Cluster 1.<br>
+        <strong>Big Picture:</strong> This reaffirms that each trajectory cluster has distinct “peak” payload motion characteristics, reflecting how dynamically active or “unstable” each group of trajectories is.
+      </em>
+    </p>
+    
+    <p>
+      <strong>Average vs. Maximum Payload Angular Velocity per Trajectory</strong><br>
+      <img src="clustering/angular_vel_mean_max_trajectory.png" alt="Average vs. Maximum Payload Angular Velocity per Trajectory" style="max-width: 100%;">
+      <br>
+      <em>
+        <strong>The diagram shows:</strong><br>
+        Each point represents a trajectory, plotted by its average payload angular velocity (φ̇) on the x-axis and maximum payload angular velocity on the y-axis. The colors (0, 1, 2, 3) denote the different trajectory clusters from the second-level KMeans clustering.<br>
+        <strong>Physical Interpretation:</strong><br>
+        Cluster 0 (for example, orange) might exhibit relatively low mean and low maximum φ̇, suggesting that the payload rarely swings aggressively, so these trajectories are overall more stable. In contrast, Cluster 1 (blue) shows high maximum φ̇ and often a higher mean, indicating frequent or extreme payload swings, which might correspond to aggressive maneuvers or poor damping of oscillations. Clusters 2 and 3 (green and red) fall in between, reflecting moderate swings that are neither too extreme nor too minimal.<br>
+        <strong>Big Picture:</strong> This plot distinguishes trajectories that are “calm” (low average, low max) from those that are “aggressive” (high max, possibly high average), with some trajectories showing intermediate behavior.
+      </em>
+    </p>
+    
+    <!-- 9. Animated GIFs for Clustering Results -->
+    <h2>10. Animated GIF Visualizations</h2>
+    <p>
+      The following animated GIFs capture the dynamic behavior for different trajectory clusters and episodes.
+    </p>
+    
+    <p>
+      <strong>Trajectory Cluster 0:</strong><br>
+      Episode 1:<br>
+      <img src="clustering/trajCluster0_episode1.gif" alt="Trajectory Cluster 0, Episode 1" style="max-width: 100%;"><br>
+      Episode 3:<br>
+      <img src="clustering/trajCluster0_episode3.gif" alt="Trajectory Cluster 0, Episode 3" style="max-width: 100%;">
+    </p>
+    
+    <p>
+      <strong>Trajectory Cluster 1:</strong><br>
+      Episode 0:<br>
+      <img src="clustering/trajCluster1_episode0.gif" alt="Trajectory Cluster 1, Episode 0" style="max-width: 100%;"><br>
+      Episode 2:<br>
+      <img src="clustering/trajCluster1_episode2.gif" alt="Trajectory Cluster 1, Episode 2" style="max-width: 100%;">
+    </p>
+    
+    <p>
+      <strong>Trajectory Cluster 2:</strong><br>
+      Episode 15:<br>
+      <img src="clustering/trajCluster2_episode15.gif" alt="Trajectory Cluster 2, Episode 15" style="max-width: 100%;"><br>
+      Episode 48:<br>
+      <img src="clustering/trajCluster2_episode48.gif" alt="Trajectory Cluster 2, Episode 48" style="max-width: 100%;">
+    </p>
+    
+    <p>
+      <strong>Trajectory Cluster 3:</strong><br>
+      Episode 20:<br>
+      <img src="clustering/trajCluster3_episode20.gif" alt="Trajectory Cluster 3, Episode 20" style="max-width: 100%;"><br>
+      Episode 22:<br>
+      <img src="clustering/trajCluster3_episode22.gif" alt="Trajectory Cluster 3, Episode 22" style="max-width: 100%;">
+    </p>
+    
+    <!-- 10. Clustering Evaluation and Physical Interpretation -->
+    <h2>11. Evaluation and Physical Interpretation</h2>
+    <p>
+      Standard clustering evaluation metrics (silhouette score, Calinski-Harabasz Index, and Davies-Bouldin Index) are computed to assess the effectiveness of both clustering levels. For example:
+    </p>
+    <pre>
+score = silhouette_score(traj_features, traj_features['trajectory_cluster'])
+Silhouette Score: 0.5673632980159948
+score = calinski_harabasz_score(traj_features, traj_features['trajectory_cluster'])
+Calinski-Harabasz Index: 48.833523611795805
+score = davies_bouldin_score(traj_features, traj_features['trajectory_cluster'])
+Davies-Bouldin Index: 0.6192166444199758
+    </pre>
+    <p>
+      The evaluation results indicate that the clusters are well separated and represent meaningful dynamic regimes. Physically, the clustering supports the idea that while instantaneous state measurements can be highly variable, the aggregated behavior over a trajectory captures the essential physics. Notably, the fact that the time ordering is not critical reinforces that the system’s stability is a function of its state configuration rather than its temporal evolution—a principle consistent with classical mechanics where forces and momentum determine system behavior.
+    </p>
+    
+    <p>
+      <a href="index.html">Back to Main Project Proposal</a>
+    </p>
+  </div>
+</body>
+</html>
