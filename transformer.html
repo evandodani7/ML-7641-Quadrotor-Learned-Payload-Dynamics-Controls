@@ -68,7 +68,7 @@
     <p><strong>Trajectory Generation:</strong> Each CSV file row is tagged with an episode ID. For every episode, sequences of 10 time steps are created.</p>
     <p><strong>Sequence Extraction:</strong> For every episode, the code slides a window of length 10 (i.e., the horizon length) over the trajectory. For each window:</p>
     <ul>
-        <li>The input sequence is built by extracting 9 features (7 quadrotor states and 2 pendulum-related states) for every time step.</li>
+        <li>The input sequence is built by extracting 9 features (7 quadrotor states and 2 actions) for every time step.</li>
         <li>The label is generated using the final state of the sequence where the payload’s position is computed as:</li>
         <div class="equation">\(x_{pend} = x + L \times \cos(\phi)\)</div>
         <div class="equation">\(y_{pend} = y + L \times \sin(\phi)\)</div>
@@ -80,21 +80,21 @@
 
   <section id="model">
     <h2>Transformer Model</h2>
+    The regression model is built on a Transformer architecture and includes the following components:
     <h3>Input and Encoding</h3>
     <p><strong>Input Shape:</strong> The model accepts a sequence of 10 time steps with 9 features per step.</p>
     <p><strong>Input Encoder:</strong> A fully connected layer projects the 9-dimensional input into a higher-dimensional embedding (embedding size = 128). A 2D BatchNorm is applied to normalize the encoded sequence.</p>
-    <p><strong>Positional Encoding:</strong> A sine-based positional encoding is added to the embeddings to incorporate time step information.</p>
+    <p><strong>Positional Encoding:</strong> A sine-based positional encoding is added to the embeddings to incorporate time step information. This allows the model to differentiate the sequence order.</p>
 
     <h3>Transformer Architecture</h3>
+    <p><strong>Layers and Heads:</strong></p>
     <ul>
       <li><strong>Number of Layers:</strong> 8 Transformer encoder layers.</li>
       <li><strong>Number of Heads:</strong> Each layer uses 4 attention heads.</li>
-      <li><strong>Feedforward Network:</strong> The dimension of the feedforward network is set to 128.</li>
     </ul>
-  </section>
-
-  <section id="training">
-    <h2>Output and Training</h2>
+    <p><strong>Feedforward Network:</strong> The dimension of the feedforward network is set to 128.</p>
+    <p><strong>Horizon Length</strong>The model processes sequences of length 10, and only the final time step embedding is used for prediction.</p>
+    <h3>Output and Training</h3>
     <p><strong>Prediction:</strong> The output decoder is a linear layer that maps the final embedding to a 2-dimensional payload state (x and y positions).</p>
     <p><strong>Loss Function:</strong> The model is trained using the Smooth L1 Loss with a beta value of 0.01.</p>
     <p><strong>Optimizer:</strong> Adam optimizer is used with a learning rate of 0.0001 and a weight decay of 1e-3.</p>
