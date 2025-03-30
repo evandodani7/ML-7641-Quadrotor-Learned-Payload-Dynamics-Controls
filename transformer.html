@@ -82,22 +82,28 @@
     <h2>Transformer Model</h2>
     The regression model is built on a Transformer architecture and includes the following components:
     <h3>Input and Encoding</h3>
-    <p><strong>Input Shape:</strong> The model accepts a sequence of 10 time steps with 9 features per step.</p>
-    <p><strong>Input Encoder:</strong> A fully connected layer projects the 9-dimensional input into a higher-dimensional embedding (embedding size = 128). A 2D BatchNorm is applied to normalize the encoded sequence.</p>
-    <p><strong>Positional Encoding:</strong> A sine-based positional encoding is added to the embeddings to incorporate time step information. This allows the model to differentiate the sequence order.</p>
-
-    <h3>Transformer Architecture</h3>
-    <p><strong>Layers and Heads:</strong></p>
     <ul>
-      <li><strong>Number of Layers:</strong> 8 Transformer encoder layers.</li>
-      <li><strong>Number of Heads:</strong> Each layer uses 4 attention heads.</li>
+        <li><strong>Input Shape:</strong> The model accepts a sequence of 10 time steps with 9 features per step.</li>
+            <li><strong>Input Encoder:</strong> A fully connected layer projects the 9-dimensional input into a higher-dimensional embedding (embedding size = 128). A 2D BatchNorm is applied to normalize the encoded sequence.</li>
+            <li><strong>Positional Encoding:</strong> A sine-based positional encoding is added to the embeddings to incorporate time step information. This allows the model to differentiate the sequence order.</li>
     </ul>
-    <p><strong>Feedforward Network:</strong> The dimension of the feedforward network is set to 128.</p>
-    <p><strong>Horizon Length</strong>The model processes sequences of length 10, and only the final time step embedding is used for prediction.</p>
+    
+    <h3>Transformer Architecture</h3>
+    <ul>
+        <li><strong>Layers and Heads:</strong></li>
+            <ul>
+            <li><strong>Number of Layers:</strong> 8 Transformer encoder layers.</li>
+            <li><strong>Number of Heads:</strong> Each layer uses 4 attention heads.</li>
+            </ul>
+        <li><strong>Feedforward Network:</strong> The dimension of the feedforward network is set to 128.</li>
+        <li><strong>Horizon Length</strong>The model processes sequences of length 10, and only the final time step embedding is used for prediction.</li>
+    </ul>
     <h3>Output and Training</h3>
-    <p><strong>Prediction:</strong> The output decoder is a linear layer that maps the final embedding to a 2-dimensional payload state (x and y positions).</p>
-    <p><strong>Loss Function:</strong> The model is trained using the Smooth L1 Loss with a beta value of 0.01.</p>
-    <p><strong>Optimizer:</strong> Adam optimizer is used with a learning rate of 0.0001 and a weight decay of 1e-3.</p>
+    <ul>
+        <li><strong>Prediction:</strong> The output decoder is a linear layer that maps the final embedding to a 2-dimensional payload state (x and y positions).</li>
+        <li><strong>Loss Function:</strong> The model is trained using the Smooth L1 Loss with a beta value of 0.01.</li>
+        <li><strong>Optimizer:</strong> Adam optimizer is used with a learning rate of 0.0001 and a weight decay of 1e-3.</li>
+    </ul>
   </section>
 
   <section id="results">
