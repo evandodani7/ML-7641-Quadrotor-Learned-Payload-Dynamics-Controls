@@ -57,9 +57,9 @@
     <h2>Dataset</h2>
     <p>Our dataset consists of trajectories extracted from simulated flights. Each trajectory is composed of:</p>
     <ul>
-      <li><strong>Quadrotor states (7 features)</strong>: Position (x, y), velocity (vx, vy), and orientation-related states (sine, cosine of the angle, and angular velocity).</li>
-      <li><strong>Pendulum states (3 features)</strong>: Though the code indirectly uses these to compute the payload’s final position.</li>
-      <li><strong>Actions (2 features)</strong>: Representing the control inputs applied to the quadrotor.</li>
+      <li><strong>Quadrotor states (7 features)</strong>: Position (x, y), velocity (vx, vy), and orientation-related states (sine(theta),cos(theta),theta_dot).</li>
+      <li><strong>Pendulum states (3 features)</strong>: orientation-related states (sin(phi),cos(phi),phi_dot).</li>
+      <li><strong>Actions (2 features)</strong>: Representing the control inputs applied to the 2D-quadrotor (u1, u2). These are just the forces applied by the left and right propellers of the 2D quadrotor</li>
     </ul>
   </section>
 
