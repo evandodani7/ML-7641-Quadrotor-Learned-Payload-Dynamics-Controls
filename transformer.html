@@ -65,13 +65,13 @@
 
   <section id="data creation and preprocessing">
     <h2>Data Creation and Preprocessing</h2>
-    <p><strong>Trajectory Generation:</strong> Each CSV file row is assumed to be tagged with an episode ID. For every episode, sequences of 10 time steps are created.</p>
+    <p><strong>Trajectory Generation:</strong> Each CSV file row is tagged with an episode ID. For every episode, sequences of 10 time steps are created.</p>
     <p><strong>Sequence Extraction:</strong> For every episode, the code slides a window of length 10 (i.e., the horizon length) over the trajectory. For each window:</p>
     <ul>
         <li>The input sequence is built by extracting 9 features (7 quadrotor states and 2 pendulum-related states) for every time step.</li>
         <li>The label is generated using the final state of the sequence where the payload’s position is computed as:</li>
-        <div class="equation">x_{pend} = x + L \times \cos(\phi)</div>
-        <div class="equation">y_{pend} = y + L \times \sin(\phi)</div>
+        <div class="equation">\(x_{pend} = x + L \times \cos(\phi)\)</div>
+        <div class="equation">\(y_{pend} = y + L \times \sin(\phi)\)</div>
         <p>Here, <strong>L</strong> is a constant representing the pendulum length.</p>
     </ul>
     <p><strong>Batching and Shuffling:</strong>The dataset is split into training, validation, and test sets based on unique episodes. The episodes are shuffled (with a fixed seed for reproducibility) before splitting, and the training data is later batched using PyTorch’s DataLoader</p>
