@@ -13,8 +13,8 @@ L = 0.75
 
 # Load best model
 model = TransformerRegressor(
-    state_action_dim=9, payload_dim=2, embedding_dim=64, 
-    num_heads=4, num_layers=3, ff_dim=128
+    state_action_dim=9, payload_dim=2, embedding_dim=128, 
+    num_heads=4, num_layers=8, ff_dim=128
 )
 model.load_state_dict(torch.load("best_model.pth"))
 model.eval()
@@ -24,10 +24,12 @@ device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 model.to(device)
 
 # Define subplot grid
-fig, axes = plt.subplots(2, 4, figsize=(16, 8))
+fig, axes = plt.subplots(2, 5, figsize=(16, 8))
+#rnd_idx = np.random.choice(len(test_data),8,replace=False)
+#vis_test_data = [test_data[i] for i in rnd_idx]
 
-for idx in range(8):  # Loop over all 8 test episodes
-    test_episode = test_data[idx]
+for idx in range(10):  # Loop over all 8 test episodes
+    test_episode = (test_data[10:])[idx]
     num_timesteps = test_episode.shape[0]
     
     sequences = []
@@ -49,7 +51,7 @@ for idx in range(8):  # Loop over all 8 test episodes
         predicted_labels = model(sequences).cpu().numpy()
     
     # Get subplot axis
-    ax = axes[idx // 4, idx % 4]  # 2 rows, 4 columns
+    ax = axes[idx // 5, idx % 5]  # 4 rows, 5 columns
     
     # Plot true vs predicted trajectory
     ax.plot(true_labels[:, 0], true_labels[:, 1], 'bo-', label="True")
@@ -58,7 +60,7 @@ for idx in range(8):  # Loop over all 8 test episodes
     ax.set_ylabel("Y Position")
     ax.set_xlim(-2, 2)
     ax.set_ylim(-2, 2)
-    ax.set_title(f"Test Episode {idx+1}")
+    ax.set_title(f"Test Episode {idx+11}")
     ax.grid()
 
 # Adjust layout and show

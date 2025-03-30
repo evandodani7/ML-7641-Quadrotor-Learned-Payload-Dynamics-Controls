@@ -12,12 +12,12 @@ import pickle
 # Hyperparameters
 csv_file = "trajectory.csv" 
 L = 0.75
-batch_size = 64
+batch_size = 128
 learning_rate = 0.0001
-num_epochs = 30
-embedding_dim = 64
+num_epochs = 15
+embedding_dim = 128
 num_heads = 4
-num_layers = 3
+num_layers = 8
 ff_dim = 128
 state_action_dim = 9  # Features in the dataset (x,y,vx,vy,Sintheta,Costheta,thetadot,u1,u2)
 payload_dim = 2  # Output (x_payload, y_payload)
