@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ML 7641: Advanced Quadrotor Control & Stabilization - Proposal</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>ML 7641: Advanced Quadrotor Control & Stabilization</h1>
+      <p class="authors"><strong>Authors:</strong> Dyllon Preston, Evan Dodani, Dennis Anthony, Ajay Tak, Xinyi Yang</p>
+    </header>
+
+    <nav>
+      <ul>
+      <li><a href="index.html">Home</a></li>
+      <li><a href="https://github.gatech.edu/xyang626/ML-7641-Quadrotor-Group" target="_blank">Github</a></li>
+      </ul>
+    </nav>
+
+    <section class="section">
+      <h2>1. Introduction & Background</h2>
+      <article>
+        <h3>1.1 Introduction</h3>
+        <p>
+          Autonomous delivery drones have the potential to revolutionize logistics by enabling rapid transportation of critical supplies, such as medical deliveries in remote areas. One key challenge in drone-based delivery is the stabilization of tethered payloads, which introduces complex nonlinear dynamics. Companies like Zipline are developing drone-carriage systems where the drone remains airborne while lowering a package via a tether. However, such systems are vulnerable to environmental disturbances, aerodynamics, and sensor uncertainties, which can affect safety and delivery accuracy.
+        </p>
+      </article>
+      <article>
+        <h3>1.2 Datasets</h3>
+        <p>
+          Our dataset is generated from simulated quadrotor dynamics and trajectories. It includes the quadrotor's state—position, velocity, rotation, and rotational velocity—as well as the tethered mass's state (position and velocity).
+        </p>
+      </article>
+    </section>
+
+    <section class="section">
+      <h2>2. Problem Definition</h2>
+      <article>
+        <h3>2.1 Problem</h3>
+        <p>
+          How can machine learning be leveraged to improve the stability and control of a quadrotor-tethered payload system in the presence of disturbances and sensor uncertainties?
+        </p>
+      </article>
+      <article>
+        <h3>2.2 Motivation</h3>
+        <p>
+          Tethered payload systems are common in aerial transport, yet stabilizing these systems remains an unsolved problem in real-world applications. Traditional control methods, which are largely model-based, struggle with the uncertainties introduced by real-world conditions. We believe that adaptive, learning-based methods can significantly improve the reliability, robustness, and efficiency of drone-based delivery systems.
+        </p>
+      </article>
+    </section>
+
+    <section class="section">
+      <h2>3. Methods</h2>
+      <article>
+        <h3>3.1 Preprocessing</h3>
+        <ul>
+          <li><strong>Batching:</strong> Separating training data into random batches speeds up training and ensures data randomness.</li>
+          <li><strong>Tokenization:</strong> An embedding strategy will convert observations into tokens for the transformer model.</li>
+          <li><strong>Reward Normalization:</strong> Normalizing rewards and advantages stabilizes and regularizes the RL training process.</li>
+        </ul>
+      </article>
+      <article>
+        <h3>3.2 Proximal Policy Optimization (PPO) – RL Model</h3>
+        <p>
+          PPO is employed to train the drone to control the swinging tethered mass without compromising stability. The model will simulate various initial conditions and be guided by a cost function to learn through rewards.
+        </p>
+        <p class="learn-more">
+          <a href="dynamics.html">Learm More: Dynamics</a>
+        </p>
+        <p class="learn-more">
+          <a href="environment.html">Learn More: Environment</a>
+        </p>
+      </article>
+      <article>
+        <h3>3.3 Transformer Model / Neural Network – Supervised Model</h3>
+        <p>
+          By ingesting historical state dynamics, a transformer model can predict the pendulum's location based on flight dynamics. This model helps the drone maintain stability without relying solely on instantaneous state observations.
+        </p>
+      </article>
+      <article>
+        <h3>3.4 Clustering for Stability – Unsupervised Model</h3>
+        <p>
+          An unsupervised clustering approach (starting with K-means) will segment the data into clusters representing different states of stability. This classification aids in distinguishing between stable and unstable flight conditions, though more robust clustering methods may be explored due to the nonlinearity of the data.
+        </p>
+        <p class="learn-more">
+          <a href="clustering.html">Learn More: Clustering</a>
+        </p>
+      </article>
+    </section>
+
+    <section class="section">
+      <h2>4. Expected Results & Discussion</h2>
+      <p>
+        We anticipate that the quadrotor's stability will improve with the supervised model providing an approximate location of the tethered mass. This will be evaluated by comparing the average reward per episode with and without the supervised model. Additionally, improved stability is expected through clustering-based discrimination of flight states.
+      </p>
+    </section>
+
+    <section class="section">
+      <h2>5. Award Consideration</h2>
+      <p>
+        We kindly request that our group be considered for project awards in recognition of our innovative approach and comprehensive methodology.
+      </p>
+    </section>
+
+    <section class="section">
+      <h2>References</h2>
+      <ol>
+        <li>J. Saunders, S. Saeedi, and W. Li, “Autonomous aerial robotics for package delivery: A technical review,” <em>Journal of Field Robotics</em>, vol. 41, no. 1, pp. 3–49, 2024.</li>
+        <li>M. N. Marques, S. A. Magalhães, F. N. Dos Santos, and H. S. Mendonça, “Tethered unmanned aerial vehicles—a systematic review,” <em>Robotics</em>, vol. 12, no. 4, p. 117, 2023.</li>
+        <li>J. Hwangbo, I. Sa, R. Siegwart, and M. Hutter, “Control of a quadrotor with reinforcement learning,” <em>IEEE Robotics and Automation Letters</em>, vol. 2, no. 4, pp. 2096–2103, 2017.</li>
+        <li>R. Giorgiani do Nascimento, K. Fricke, and F. Viana, “Quadcopter control optimization through machine learning,” in <em>AIAA Scitech 2020 Forum</em>, 2020, p. 1148.</li>
+        <li>S. Tankasala and M. Pryor, “Accelerating trajectory generation for quadrotors using transformers,” in <em>Learning for Dynamics and Control Conference</em>, PMLR, 2023, pp. 600–611.</li>
+      </ol>
+    </section>
+
+    <section class="section">
+      <p>
+        View the <a href="https://docs.google.com/spreadsheets/d/1ImQgjWopKQkWt6q6whTXhYPwi0JYWLh_fRTmEJshWTo/edit?usp=sharing" target="_blank">Gantt Chart</a>.
+      </p>
+      <p>
+        View the <a href="https://docs.google.com/spreadsheets/d/1P5VByQZ3Hb9nI17FH8VVF-6aVVaZ-WrFzexaNQh-LA/edit?usp=sharing" target="_blank">Contribution Table</a>.
+      </p>
+      <p>
+        View Our <a href="https://youtu.be/HTcIZ4UmMi0" target="_blank">Presentation Video</a>.
+      </p>
+    </section>
+
+    <nav>
+      <ul>
+      <li><a href="index.html">Home</a></li>
+      <li><a href="https://github.gatech.edu/xyang626/ML-7641-Quadrotor-Group" target="_blank">Github</a></li>
+      </ul>
+    </nav>
+
+    <footer>
+      &copy; 2025 ML 7641 Quadrotor Group Project. All rights reserved.
+    </footer>
+
+  </div>
+</body>
+</html>

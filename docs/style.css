@@ -1,0 +1,180 @@
+/* Import Google Font */
+@import url('https://fonts.googleapis.com/css?family=Roboto:400,500,700&display=swap');
+
+/* Basic Reset & Body Styling */
+body {
+  font-family: 'Roboto', sans-serif;
+  background: linear-gradient(135deg, #ece9e6, #ffffff);
+  margin: 0;
+  padding: 0;
+  color: #333;
+}
+
+/* Container styling with fade-in animation */
+.container {
+  max-width: 900px;
+  margin: 50px auto;
+  background: #fff;
+  padding: 40px;
+  border-radius: 8px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+  text-align: center;
+  animation: fadeIn 1.5s ease-out;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Headings */
+h1, h2 {
+  color: #222;
+  margin-bottom: 20px;
+}
+
+h1 {
+  font-size: 2.5em;
+  margin-bottom: 10px;
+}
+
+/* Navigation Menu */
+nav {
+  margin: 30px 0;
+  text-align: center;
+}
+
+nav ul {
+  list-style: none;
+  padding: 0;
+}
+
+nav ul li {
+  display: inline-block;
+  margin: 0 15px;
+}
+
+nav ul li a {
+  display: inline-block;
+  text-decoration: none;
+  color: #fff;
+  background-color: #ffa200;
+  padding: 12px 24px;
+  border-radius: 4px;
+  font-weight: 500;
+  transition: background-color 0.3s, transform 0.3s;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.15);
+}
+
+nav ul li a:hover {
+  background-color: #ff005d;
+  transform: translateY(-3px);
+}
+
+/* GIF Section */
+.gif-container {
+  max-width: 90%;
+  width: 800px;
+  margin: 0 auto 30px;
+  padding: 20px;
+  background-color: #fff;
+  border: 2px solid #ddd;
+  border-radius: 8px;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+}
+
+.gif-container img {
+  width: 100%;
+  height: auto;
+  display: block;
+  margin: 0 auto;
+  border-radius: 8px;
+}
+
+/* Proposal Sections */
+.section {
+  text-align: left;
+  margin-bottom: 40px;
+  padding: 20px;
+  /* Optionally add a subtle background for readability */
+  background-color: #f9f9f9;
+  border-radius: 6px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+.section h2 {
+  font-size: 1.8em;
+  color: #222;
+  border-bottom: 2px solid #ffa200;
+  padding-bottom: 5px;
+  margin-bottom: 20px;
+}
+
+.section h3 {
+  font-size: 1.4em;
+  color: #ffa200;
+  margin-bottom: 10px;
+}
+
+.section p,
+.section li {
+  font-size: 1.1em;
+  line-height: 1.6;
+}
+
+/* Unordered List Spacing within Sections */
+.section ul {
+  margin-left: 20px;
+  padding-left: 20px;
+}
+
+.learn-more {
+    text-align: center;
+    margin-top: 20px;
+  }
+  
+  .learn-more a {
+    display: inline-block;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 1rem;
+    padding: 12px 24px;
+    color: #ff005d;  /* Set text color to be visible by default */
+    border-radius: 30px;
+    position: relative;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.15);  /* Slight background transparency for a glass effect */
+    backdrop-filter: blur(10px);  /* Apply blur to the background */
+    border: 2px solid #ff005d;  /* Make border match the text color */
+    transition: all 0.4s ease-in-out;
+  }
+  
+  .learn-more a::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, #ffa200, #ff005d);
+    z-index: -1;
+    transition: transform 0.4s ease-in-out;
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+  
+  .learn-more a:hover::before {
+    transform: scaleX(1);
+  }
+  
+  .learn-more a:hover {
+    color: #fff;
+    border-color: transparent;
+    box-shadow: 0 0 15px rgba(255, 154, 3, 0.5);
+  }
+
+/* Footer */
+footer {
+  font-size: 0.9em;
+  color: #666;
+  margin-top: 30px;
+  border-top: 1px solid #ddd;
+  padding-top: 20px;
+}
