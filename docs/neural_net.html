@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Quadrotor Payload Prediction</title>
+  <title>Pendulum Position Prediction</title>
   <link rel="stylesheet" href="style.css">
-  
+
   <!-- MathJax for LaTeX rendering -->
   <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
   <script id="MathJax-script" async
@@ -15,7 +15,7 @@
 <body>
   <div class="container">
     <header>
-      <h1>Quadrotor Payload Prediction</h1>
+      <h1>Pendulum Position Prediction</h1>
       <h2>Evan Dodani</h2>
     </header>
 
@@ -23,63 +23,106 @@
       <ul>
         <li><a href="index.html">Home</a></li>
         <li><a href="overview.html">Overview</a></li>
-        <li><a href="https://github.com/your-repo" target="_blank">Github</a></li>
+        <li><a href="https://github.gatech.edu/" target="_blank">Github</a></li>
       </ul>
     </nav>
 
     <section id="introduction" class="section">
       <h2>Introduction</h2>
       <p>
-        This report presents an approach to predicting the payload state of a quadrotor carrying a pendulum using a Transformer-based regression model. The quadrotor system is modeled in 2D with an attached pendulum, and training data is generated from a physics-based simulator. The model processes a sequence of quadrotor states and actions to estimate the pendulum's final x and y positions.
+        This project develops a neural network model for predicting pendulum positions based on input features. 
+        A feedforward neural network (FNN) was implemented using PyTorch, with structured data preprocessing, training, evaluation, and visualization pipelines. 
+        The objective is to train a robust regression model capable of accurate generalization to unseen test data.
       </p>
     </section>
 
-    <section id="dataset" class="section">
-      <h2>Dataset</h2>
-      <p>The dataset consists of quadrotor flight trajectories, each containing:</p>
-      <ul>
-        <li><strong>Quadrotor states (7 features)</strong>: Position (x, y), velocity (vx, vy), orientation-related states (sin(θ), cos(θ), θ_dot).</li>
-        <li><strong>Pendulum states (3 features)</strong>: Orientation-related states (sin(φ), cos(φ), φ_dot).</li>
-        <li><strong>Actions (2 features)</strong>: Control inputs applied to the quadrotor (u1, u2).</li>
-      </ul>
-    </section>
-
-    <section id="data-preprocessing" class="section">
-      <h2>Data Preprocessing</h2>
-      <p>Each episode consists of time-series data with a fixed sequence length of 10 time steps:</p>
-      <ul>
-        <li>Inputs: 7 quadrotor state features + 2 control actions.</li>
-        <li>Output: Final pendulum position computed as:</li>
-        <div class="equation">\(x_{pend} = x + L \times \cos(\phi)\)</div>
-        <div class="equation">\(y_{pend} = y + L \times \sin(\phi)\)</div>
-      </ul>
-      <p>The dataset is split into training, validation, and test sets, with shuffling applied for generalization.</p>
-    </section>
-
     <section id="model" class="section">
-      <h2>Transformer Model</h2>
-      <h3>Architecture</h3>
+      <h2>Neural Network Architecture</h2>
+      <p>The neural network is a fully connected feedforward model with the following structure:</p>
       <ul>
-        <li><strong>Input:</strong> Sequences of 10 time steps with 9 features per step.</li>
-        <li><strong>Encoding:</strong> Fully connected layer with 128-dimensional embedding + positional encoding.</li>
-        <li><strong>Transformer Encoder:</strong> 8 layers, 4 attention heads per layer.</li>
-        <li><strong>Feedforward Layer:</strong> 128-dimensional hidden layer.</li>
-        <li><strong>Output:</strong> A linear layer maps the final embedding to a 2D output (x, y).</li>
+        <li><strong>Input Layer:</strong> Accepts feature vectors representing the system state.</li>
+        <li><strong>Hidden Layers:</strong> The network consists of <strong>X hidden layers</strong>, each containing <strong>X neurons</strong> with ReLU activation to introduce non-linearity.</li>
+        <li><strong>Output Layer:</strong> A single linear unit that predicts the pendulum's position.</li>
       </ul>
-      <h3>Training</h3>
+      <p>The forward pass at each hidden layer follows:</p>
+      <div class="equation">\(h_i = \text{ReLU}(W_i h_{i-1} + b_i)\)</div>
+      <p>For the output layer:</p>
+      <div class="equation">\(\hat{y} = W_{\text{out}} h_{\text{last}} + b_{\text{out}}\)</div>
+    </section>
+
+    <section id="hyperparameters" class="section">
+      <h2>Hyperparameters</h2>
+      <p>The model was trained with the following hyperparameters:</p>
       <ul>
-        <li><strong>Loss Function:</strong> Smooth L1 Loss (β = 0.01).</li>
-        <li><strong>Optimizer:</strong> Adam (learning rate = 0.0001, weight decay = 1e-3).</li>
+        <li><strong>Learning Rate:</strong> \(1e^{-3}\)</li>
+        <li><strong>Number of Epochs:</strong> 50</li>
+        <li><strong>Batch Size:</strong> 64</li>
+        <li><strong>Loss Function:</strong> Mean Squared Error (MSE)</li>
+        <li><strong>Optimizer:</strong> Adam</li>
+        <li><strong>Number of Hidden Layers:</strong> X</li>
+        <li><strong>Number of Neurons per Hidden Layer:</strong> X</li>
+        <li><strong>Activation Function:</strong> ReLU for hidden layers, Linear for output</li>
+        <li><strong>Weight Initialization:</strong> PyTorch default (Xavier/He initialization)</li>
+        <li><strong>Device Used:</strong> CUDA if available, otherwise CPU</li>
+      </ul>
+    </section>
+
+    <section id="dataset" class="section">
+      <h2>Dataset and Preprocessing</h2>
+      <p>Data was loaded from `.npy` files and preprocessed as follows:</p>
+      <ul>
+        <li><strong>Feature Scaling:</strong> Standardization was applied:</li>
+      </ul>
+      <div class="equation">\(X_{\text{scaled}} = \frac{X - \mu}{\sigma}\)</div>
+      <ul>
+        <li><strong>Batching:</strong> Data was converted to PyTorch tensors and structured into mini-batches using DataLoader.</li>
+      </ul>
+    </section>
+
+    <section id="training" class="section">
+      <h2>Training Process</h2>
+      <p>The model was trained over 50 epochs, following these steps:</p>
+      <ol>
+        <li><strong>Forward Pass:</strong> Compute predictions using the model.</li>
+        <li><strong>Loss Computation:</strong> The Mean Squared Error (MSE) loss function was used:</li>
+      </ol>
+      <div class="equation">\(\mathcal{L}_{\text{MSE}} = \frac{1}{N} \sum_{i=1}^{N} (y_i - \hat{y}_i)^2\)</div>
+      <ol start="3">
+        <li><strong>Backward Pass:</strong> Compute gradients using autograd.</li>
+        <li><strong>Optimizer Step:</strong> Update model weights using the Adam optimizer.</li>
+      </ol>
+    </section>
+
+    <section id="evaluation" class="section">
+      <h2>Model Evaluation</h2>
+      <p>Performance was assessed using:</p>
+      <ul>
+        <li><strong>Mean Squared Error (MSE)</strong></li>
+        <li><strong>Mean Absolute Error (MAE)</strong>:</li>
+      </ul>
+      <div class="equation">\(\text{MAE} = \frac{1}{N} \sum_{i=1}^{N} |y_i - \hat{y}_i|\)</div>
+      <p>Key visualizations include:</p>
+      <ul>
+        <li>True vs. Predicted Scatter Plot</li>
+        <li>Error Histogram</li>
+        <li>Epochs vs. Loss Plot</li>
+      </ul>
+    </section>
+
+    <section id="design-choices" class="section">
+      <h2>Key Design Choices</h2>
+      <p>Several key design decisions were made:</p>
+      <ul>
+        <li><strong>MSE Loss:</strong> Chosen for its sensitivity to large errors.</li>
+        <li><strong>Adam Optimizer:</strong> Used for adaptive learning rates and momentum.</li>
+        <li><strong>ReLU Activation:</strong> Prevents vanishing gradient issues.</li>
+        <li><strong>Feature Scaling:</strong> Ensured stable gradient updates.</li>
       </ul>
     </section>
 
     <section id="results" class="section">
       <h2>Results</h2>
-      <p>Model performance is evaluated using test data:</p>
-      <ul>
-        <li>Test dataset consists of pre-split episodes.</li>
-        <li>Predictions are compared against ground truth using a sliding window approach.</li>
-      </ul>
+      <p>Below are the visualizations of model performance:</p>
       <div style="text-align: center;">
         <img src="neural_net_figs/true_vs_pre.png" alt="Test Results 1" width="500">
         <p><em>Figure 1: Predicted vs. Ground Truth Payload Trajectories</em></p>
@@ -100,10 +143,12 @@
 
     <section id="future-work" class="section">
       <h2>Future Work</h2>
+      <p>Potential improvements include:</p>
       <ul>
-        <li><strong>Hyperparameter Optimization:</strong> Experimenting with different model depths and attention mechanisms.</li>
-        <li><strong>Extended Predictions:</strong> Forecasting multiple future states instead of only the final state.</li>
-        <li><strong>Performance Metrics:</strong> Establishing benchmarks for evaluating model variants.</li>
+        <li><strong>Alternative Loss Functions:</strong> Testing Huber or Log-Cosh loss for robustness.</li>
+        <li><strong>Hyperparameter Tuning:</strong> Experimenting with different architectures.</li>
+        <li><strong>Regularization:</strong> Implementing dropout or L2 weight decay.</li>
+        <li><strong>Advanced Architectures:</strong> Exploring LSTMs for handling sequential dependencies.</li>
       </ul>
     </section>
   </div>
