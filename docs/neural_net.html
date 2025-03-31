@@ -40,15 +40,16 @@
       <h2>Neural Network Architecture</h2>
       <p>The neural network is a fully connected feedforward model with the following structure:</p>
       <ul>
-        <li><strong>Input Layer: Quadrotor states (9 features)</strong>: Position (x, y), velocity (vx, vy), orientation-related states (sine(θ),cos(θ),θ_dot), and action states (u1, u2). The action states represent the control inputs applied to the 2D-quadrotor which are the forces applied by the left and right propellers.</li>
+        <li><strong>Input Layer - Quadrotor states (9 features):</strong> Position (\(x, y\)), velocity (\(v_x, v_y\)), orientation-related states (\(\sin(\theta), \cos(\theta), \dot{\theta}\)), and action states (\(u_1, u_2\)). The action states represent the control inputs applied to the 2D-quadrotor, which are the forces applied by the left and right propellers.</li>
         <li><strong>Hidden Layers:</strong> The network consists of <strong>2 hidden layers</strong>, containing <strong>64 and 34 neurons</strong>, respectively, with ReLU activation to introduce non-linearity.</li>
-        <li><strong>Output Layer:</strong> 2 neurons which output the linear unit that predicts the pendulum's x and y position.</li>
+        <li><strong>Output Layer:</strong> 2 neurons which output the linear unit that predicts the pendulum's \(x\) and \(y\) position.</li>
       </ul>
       <p>The forward pass at each hidden layer follows:</p>
       <div class="equation">\(h_i = \text{ReLU}(W_i h_{i-1} + b_i)\)</div>
       <p>For the output layer:</p>
       <div class="equation">\(\hat{y} = W_{\text{out}} h_{\text{last}} + b_{\text{out}}\)</div>
     </section>
+    
 
     <section id="hyperparameters" class="section">
       <h2>Hyperparameters</h2>
