@@ -17,9 +17,6 @@
     <header>
       <h1>Quadrotor Payload Prediction</h1>
       <h2>Ajay Tak</h2>
-      <p>
-        This project predicts the payload (pendulum) states from quadrotor states and control actions using a Transformer-based regression model.
-      </p>
     </header>
 
     <nav>
@@ -35,91 +32,94 @@
     <section id="introduction" class="section">
       <h2>1. Introduction</h2>
       <p>
-        The system is modeled as a 2D quadrotor with an attached pendulum. The goal is to predict the final payload state using past quadrotor states and actions.
+        In this work, we address the problem of predicting the payload (pendulum) states given a series of quadrotor states and control actions. The system is modeled as a 2D quadrotor with an attached pendulum, and trajectories are generated using a simulator. The aim is to leverage a Transformer-based regression model to predict the final payload state—specifically, the x and y positions of the payload based on a sequence of past quadrotor states and actions.
       </p>
     </section>
 
     <section id="dataset" class="section">
       <h2>2. Dataset</h2>
-      <p>Our dataset consists of simulated flight trajectories:</p>
+      <p>Our dataset consists of trajectories extracted from simulated flights. Each trajectory is composed of:</p>
       <ul>
-        <li><strong>Quadrotor states (7 features):</strong> Position (x, y), velocity (vx, vy), and orientation-related states (sine(θ), cos(θ), θ_dot).</li>
-        <li><strong>Pendulum states (3 features):</strong> Orientation (sin(φ), cos(φ), φ_dot).</li>
-        <li><strong>Actions (2 features):</strong> Control inputs (u1, u2) from the 2D quadrotor.</li>
+        <li><strong>Quadrotor states (7 features)</strong>: Position (x, y), velocity (vx, vy), and orientation-related states (sine(θ),cos(θ),θ_dot).</li>
+      <li><strong>Pendulum states (3 features)</strong>: orientation-related states (sin(φ),cos(φ),φ_dot).</li>
+      <li><strong>Actions (2 features)</strong>: Representing the control inputs applied to the 2D-quadrotor (u1, u2). These are just the forces applied by the left and right propellers of the 2D quadrotor</li>
       </ul>
     </section>
 
-    <section id="data-processing" class="section">
-      <h2>3. Data Creation and Preprocessing</h2>
-      <h3>3.1 Trajectory Generation</h3>
-      <p>Each CSV row is tagged with an episode ID, and sequences of 10 time steps are created.</p>
-
-      <h3>3.2 Sequence Extraction</h3>
-      <p>For each window of 10 steps:</p>
-      <ul>
-        <li>Extracts 9 features (quadrotor states + actions) per time step.</li>
-        <li>Label is computed as:</li>
-      </ul>
-      <div class="equation">\(x_{pend} = x + L \times \cos(\phi)\)</div>
-      <div class="equation">\(y_{pend} = y + L \times \sin(\phi)\)</div>
-      <p>where <strong>L</strong> is the pendulum length.</p>
+    <section id="data creation and preprocessing" class="section">
+      <h2>Data Creation and Preprocessing</h2>
+    <p><strong>Trajectory Generation:</strong> Each CSV file row is tagged with an episode ID. For every episode, sequences of 10 time steps are created.</p>
+    <p><strong>Sequence Extraction:</strong> For every episode, the code slides a window of length 10 (i.e., the horizon length) over the trajectory. For each window:</p>
+    <ul>
+        <li>The input sequence is built by extracting 9 features (7 quadrotor states and 2 actions) for every time step.</li>
+        <li>The label is generated using the final state of the sequence where the payload’s position is computed as:</li>
+        <div class="equation">\(x_{pend} = x + L \times \cos(\phi)\)</div>
+        <div class="equation">\(y_{pend} = y + L \times \sin(\phi)\)</div>
+        <p>Here, <strong>L</strong> is a constant representing the pendulum length.</p>
+    </ul>
+    <p><strong>Batching and Shuffling:</strong>The dataset is split into training, validation, and test sets based on unique episodes. The episodes are shuffled (with a fixed seed for reproducibility) before splitting, and the training data is later batched using PyTorch’s DataLoader</p>
     </section>
 
-    <section id="model" class="section">
-      <h2>4. Transformer Model</h2>
-
-      <h3>4.1 Input and Encoding</h3>
+    <section id="model">
+      <h2>Transformer Model</h2>
+      The regression model is built on a Transformer architecture and includes the following components:
+      <h3>Input and Encoding</h3>
       <ul>
-        <li><strong>Input Shape:</strong> Sequence of 10 time steps, 9 features per step.</li>
-        <li><strong>Input Encoder:</strong> Projects input into a 128-dimensional space, normalized using BatchNorm.</li>
-        <li><strong>Positional Encoding:</strong> Uses sine-based encoding for sequence order information.</li>
+          <li><strong>Input Shape:</strong> The model accepts a sequence of 10 time steps with 9 features per step.</li>
+              <li><strong>Input Encoder:</strong> A fully connected layer projects the 9-dimensional input into a higher-dimensional embedding (embedding size = 128). A 2D BatchNorm is applied to normalize the encoded sequence.</li>
+              <li><strong>Positional Encoding:</strong> A sine-based positional encoding is added to the embeddings to incorporate time step information. This allows the model to differentiate the sequence order.</li>
       </ul>
-
-      <h3>4.2 Transformer Architecture</h3>
+      
+      <h3>Transformer Architecture</h3>
       <ul>
-        <li><strong>8 Transformer Encoder Layers</strong></li>
-        <li><strong>4 Attention Heads</strong> per layer</li>
-        <li><strong>Feedforward Network:</strong> 128-dimensional</li>
-        <li><strong>Only Final Time Step Used</strong> for prediction</li>
+          <li><strong>Layers and Heads:</strong></li>
+              <ul>
+              <li><strong>Number of Layers:</strong> 8 Transformer encoder layers.</li>
+              <li><strong>Number of Heads:</strong> Each layer uses 4 attention heads.</li>
+              </ul>
+          <li><strong>Feedforward Network:</strong> The dimension of the feedforward network is set to 128.</li>
+          <li><strong>Horizon Length</strong>The model processes sequences of length 10, and only the final time step embedding is used for prediction.</li>
       </ul>
-
-      <h3>4.3 Output and Training</h3>
+      <h3>Output and Training</h3>
       <ul>
-        <li><strong>Output:</strong> A linear layer maps embeddings to (x, y) payload positions.</li>
-        <li><strong>Loss Function:</strong> Smooth L1 Loss (beta=0.01).</li>
-        <li><strong>Optimizer:</strong> Adam (lr = 0.0001, weight decay = 1e-3).</li>
+          <li><strong>Prediction:</strong> The output decoder is a linear layer that maps the final embedding to a 2-dimensional payload state (x and y positions).</li>
+          <li><strong>Loss Function:</strong> The model is trained using the Smooth L1 Loss with a beta value of 0.01. Initially we tried MSE loss, but the performnace was poor.</li>
+          <li><strong>Optimizer:</strong> Adam optimizer is used with a learning rate of 0.0001 and a weight decay of 1e-3.</li>
       </ul>
     </section>
 
-    <section id="results" class="section">
-      <h2>5. Results</h2>
-      <h3>5.1 Test Setup</h3>
+    <section id="results">
+      <h2>Results</h2>
+      <p><strong>Test Setup and Visualization:</strong></p>
       <ul>
-        <li>Test data is loaded from a pre-split pickle file.</li>
-        <li>Predictions are made using a sliding-window approach.</li>
+          <li><strong>Test Data:</strong>The test dataset is loaded from a pickle file containing pre-split episodes.</li>
+          <li><strong>Inference:</strong>For each test episode, the model predicts the payload state by processing overlapping sequences extracted in a sliding-window fashion.</li>
+          <li><strong>Visualization:</strong></li>
+              <ul>
+                  <li>For each test episode, both the ground truth payload trajectory and the model’s predicted trajectory are plotted on the same graph.</li>
+                  <div style="text-align: center;">
+                      <img src="../transformer/test2.png" alt="test2" width="1000">
+                      <p><em>Figure 1: Visualization of Predicted and Ground Truth payload trajectories for Test Episodes 1 to 10</em></p>
+                  </div>
+                  <div style="text-align: center;">
+                      <img src="../transformer/test1.png" alt="test1" width="1000">
+                      <p><em>Figure 2: Visualization of Predicted and Ground Truth payload trajectories for Test Episodes 11 to 20</em></p>
+                  </div>
+                  <div style="text-align: center;">
+                    <img src="../transformer/loss_plot.png" alt="loss" width="500">
+                    <p><em>Figure 3: Visualization of training loss and validation for 15 epochs</em></p>
+                </div>
+              </ul>
       </ul>
-
-      <h3>5.2 Visualization</h3>
-      <div class="image-container">
-        <img src="../transformer/test2.png" alt="Test 2" class="responsive-image">
-        <p><em>Figure 1: Predicted vs. Ground Truth payload trajectories (Test Episodes 1-10)</em></p>
-      </div>
-      <div class="image-container">
-        <img src="../transformer/test1.png" alt="Test 1" class="responsive-image">
-        <p><em>Figure 2: Predicted vs. Ground Truth payload trajectories (Test Episodes 11-20)</em></p>
-      </div>
-      <div class="image-container">
-        <img src="../transformer/loss_plot.png" alt="Loss Plot" class="responsive-image">
-        <p><em>Figure 3: Training loss vs. validation loss over 15 epochs</em></p>
-      </div>
     </section>
 
-    <section id="future-work" class="section">
-      <h2>6. Future Work</h2>
+    <section id="future-work">
+      <h2>Future Work</h2>
+      <p>Future extensions of this work will focus on</p>
       <ul>
-        <li><strong>Hyperparameter Analysis:</strong> Test different model sizes, layers, and attention heads.</li>
-        <li><strong>Extended Predictions:</strong> Predict multiple future payload states instead of just one.</li>
-        <li><strong>Performance Metrics:</strong> Define a metric to compare different model versions.</li>
+        <li><strong>Hyperparameter Analysis:</strong> Exploring the impact of different model sizes, numbers of layers, attention heads, and horizon lengths on performance.</li>
+        <li><strong>Extended Predictions:</strong> Instead of predicting only the current (final) state of the pendulum, the model could be adapted to output multiple future payload states.</li>
+        <li><strong>performance Metric:</strong> Introduce performance metric, in order to compare different versions of our model against each other</li>
       </ul>
     </section>
   </div>
