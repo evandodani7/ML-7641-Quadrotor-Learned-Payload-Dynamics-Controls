@@ -65,6 +65,8 @@ def plot_episodes(episode_indices, figure_title, save_name):
 
         ax.plot(true_labels[:, 0], true_labels[:, 1], 'bo-', label="True")
         ax.plot(predicted_labels[:, 0], predicted_labels[:, 1], 'ro-', label="Predicted")
+        ax.set_xlim(-2, 2)
+        ax.set_ylim(-2, 2)
         ax.set_xlabel("X Position")
         ax.set_ylabel("Y Position")
         ax.set_title(f"Episode {idx+1}")
