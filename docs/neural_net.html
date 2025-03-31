@@ -59,11 +59,10 @@
         <li><strong>Batch Size:</strong> 64</li>
         <li><strong>Loss Function:</strong> Mean Squared Error (MSE)</li>
         <li><strong>Optimizer:</strong> Adam</li>
-        <li><strong>Number of Hidden Layers:</strong> X</li>
-        <li><strong>Number of Neurons per Hidden Layer:</strong> X</li>
+        <li><strong>Number of Hidden Layers:</strong> 2</li>
+        <li><strong>Number of Neurons per Hidden Layer:</strong> 1st: 64, 2nd: 32</li>
         <li><strong>Activation Function:</strong> ReLU for hidden layers, Linear for output</li>
-        <li><strong>Weight Initialization:</strong> PyTorch default (Xavier/He initialization)</li>
-        <li><strong>Device Used:</strong> CUDA if available, otherwise CPU</li>
+        <li><strong>Weight Initialization:</strong> PyTorch default</li>
       </ul>
     </section>
 
@@ -124,19 +123,19 @@
       <h2>Results</h2>
       <p>Below are the visualizations of model performance:</p>
       <div style="text-align: center;">
-        <img src="neural_net_figs/true_vs_pre.png" alt="Test Results 1" width="500">
+        <img src="../neural_net_figs/true_vs_pre.png" alt="Test Results 1" width="500">
         <p><em>Figure 1: Predicted vs. Ground Truth Payload Trajectories</em></p>
       </div>
       <div style="text-align: center;">
-        <img src="neural_net_figs/loss_plot.png" alt="Test Results 1" width="500">
+        <img src="../neural_net_figs/loss_plot.png" alt="Test Results 1" width="500">
         <p><em>Figure 2: Training vs. Test Loss over 50 Epochs</em></p>
       </div>
       <div style="text-align: center;">
-        <img src="neural_net_figs/test_episodes_1_10.png" alt="Loss Plot" width="500">
+        <img src="../neural_net_figs/test_episodes_1_10.png" alt="Loss Plot" width="500">
         <p><em>Figure 3: Visualization of Predicted vs Ground Truth payload trajectories for Test Episodes 1 to 10</em></p>
       </div>
       <div style="text-align: center;">
-        <img src="neural_net_figs/test_episodes_11_20.png" alt="Loss Plot" width="500">
+        <img src="../neural_net_figs/test_episodes_11_20.png" alt="Loss Plot" width="500">
         <p><em>Figure 4: Visualization of Predicted vs Ground Truth payload trajectories for Test Episodes 11 to 20</em></p>
       </div>
     </section>
