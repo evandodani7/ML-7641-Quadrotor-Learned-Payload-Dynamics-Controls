@@ -15,7 +15,7 @@
 <body>
   <div class="container">
     <header>
-      <h1>Neural Network Prediction: Drone Payload Position </h1>
+      <h1>Neural Network Predictor: Drone Payload Position </h1>
       <h2>Evan Dodani</h2>
     </header>
 
@@ -30,7 +30,7 @@
     <section id="introduction" class="section">
       <h2>Introduction</h2>
       <p>
-        This project develops a neural network model for predicting pendulum positions based on input features. 
+        This project develops a neural network model for predicting pendulum positions based on input features (drone states). 
         A feedforward neural network (FNN) was implemented using PyTorch, with structured data preprocessing, training, evaluation, and visualization pipelines. 
         The objective is to train a robust regression model capable of accurate generalization to unseen test data.
       </p>
@@ -40,9 +40,9 @@
       <h2>Neural Network Architecture</h2>
       <p>The neural network is a fully connected feedforward model with the following structure:</p>
       <ul>
-        <li><strong>Input Layer:</strong> Accepts feature vectors representing the system state.</li>
-        <li><strong>Hidden Layers:</strong> The network consists of <strong>X hidden layers</strong>, each containing <strong>X neurons</strong> with ReLU activation to introduce non-linearity.</li>
-        <li><strong>Output Layer:</strong> A single linear unit that predicts the pendulum's position.</li>
+        <li><strong>Input Layer: Quadrotor states (9 features)</strong>: Position (x, y), velocity (vx, vy), orientation-related states (sine(θ),cos(θ),θ_dot), and action states (u1, u2). The action states represent the control inputs applied to the 2D-quadrotor which are the forces applied by the left and right propellers.</li>
+        <li><strong>Hidden Layers:</strong> The network consists of <strong>2 hidden layers</strong>, containing <strong>64 and 34 neurons</strong>, respectively, with ReLU activation to introduce non-linearity.</li>
+        <li><strong>Output Layer:</strong> 2 neurons which output the linear unit that predicts the pendulum's x and y position.</li>
       </ul>
       <p>The forward pass at each hidden layer follows:</p>
       <div class="equation">\(h_i = \text{ReLU}(W_i h_{i-1} + b_i)\)</div>
@@ -109,7 +109,7 @@
 
     <section id="results" class="section">
       <h2>Test Setup and Visualization</h2>
-      
+
       <p><strong>Test Data:</strong><br>
         The test dataset is loaded from a .npy file containing pre-split episodes, each episode being a 2D array of pendulum state data. The data has been preprocessed, including feature scaling using a fitted scaler stored in a pickle file, ensuring consistency across the test and training phases.
       </p>
