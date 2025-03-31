@@ -109,6 +109,18 @@
 
     <section id="results" class="section">
       <h2>Results</h2>
+    
+      <h3>Test Setup and Visualization:</h3>
+      <p><strong>Test Data:</strong><br>
+        The test dataset is loaded from a .npy file containing pre-split episodes, each episode being a 2D array of pendulum state data. The data has been preprocessed, including feature scaling using a fitted scaler stored in a pickle file, ensuring consistency across the test and training phases.
+      </p>
+      <p><strong>Inference Process:</strong><br>
+        For each test episode, the model processes overlapping sequences of length 10, which are extracted using a sliding-window approach. These sequences contain selected observer and action states at each timestep. The model, the neural network, predicts the future position of the pendulum based on these sequences. The normalized features are passed through the network, and the predicted trajectory is computed using the model's forward pass.
+      </p>
+      <p><strong>Visualization:</strong><br>
+        For each test episode, both the ground truth and the model’s predicted pendulum trajectory are plotted on the same graph, with separate plots for each test episode. The x and y positions of the pendulum are compared between the true and predicted trajectories, with blue circles representing the ground truth and red circles representing the predicted positions. These visualizations allow for a clear assessment of the model’s accuracy and its ability to generalize to unseen test data.
+      </p>
+
       <p>Below are the visualizations of model performance:</p>
       <div style="text-align: center;">
         <img src="../neural_network/neural_network_figs/true_vs_pre.png" alt="Test Results 1" width="500">
@@ -127,7 +139,7 @@
         <p><em>Figure 4: Visualization of Predicted vs Ground Truth payload trajectories for Test Episodes 11 to 20</em></p>
       </div>
     </section>
-
+    
     <section id="future-work" class="section">
       <h2>Future Work</h2>
       <p>Potential improvements include:</p>
