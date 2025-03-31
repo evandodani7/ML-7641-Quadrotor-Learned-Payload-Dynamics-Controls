@@ -87,27 +87,13 @@
         <li><strong>Forward Pass:</strong> Compute predictions using the model.</li>
         <li><strong>Loss Computation:</strong> The Mean Squared Error (MSE) loss function was used:</li>
       </ol>
-      <div class="equation">\(\mathcal{L}_{\text{MSE}} = \frac{1}{N} \sum_{i=1}^{N} (y_i - \hat{y}_i)^2\)</div>
+      <div style="text-align: left; padding-left: 40px;">
+        <div class="equation">\(\mathcal{L}_{\text{MSE}} = \frac{1}{N} \sum_{i=1}^{N} (y_i - \hat{y}_i)^2\)</div>
+      </div>
       <ol start="3">
         <li><strong>Backward Pass:</strong> Compute gradients using autograd.</li>
         <li><strong>Optimizer Step:</strong> Update model weights using the Adam optimizer.</li>
       </ol>
-    </section>
-
-    <section id="evaluation" class="section">
-      <h2>Model Evaluation</h2>
-      <p>Performance was assessed using:</p>
-      <ul>
-        <li><strong>Mean Squared Error (MSE)</strong></li>
-        <li><strong>Mean Absolute Error (MAE)</strong>:</li>
-      </ul>
-      <div class="equation">\(\text{MAE} = \frac{1}{N} \sum_{i=1}^{N} |y_i - \hat{y}_i|\)</div>
-      <p>Key visualizations include:</p>
-      <ul>
-        <li>True vs. Predicted Scatter Plot</li>
-        <li>Error Histogram</li>
-        <li>Epochs vs. Loss Plot</li>
-      </ul>
     </section>
 
     <section id="design-choices" class="section">
