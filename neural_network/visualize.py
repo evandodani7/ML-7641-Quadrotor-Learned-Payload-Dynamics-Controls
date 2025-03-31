@@ -23,7 +23,7 @@ test_data = np.load("test_data.npy", allow_pickle=True)
 total_episodes = 20  
 episodes_per_figure = 10
 
-def plot_episodes(episode_indices, figure_title):
+def plot_episodes(episode_indices, figure_title, save_name):
     # Create subplots: 2 rows x 5 columns (10 subplots)
     fig, axes = plt.subplots(nrows=2, ncols=5, figsize=(15, 6))
     axes = axes.flatten()  # for easier iteration
@@ -73,10 +73,13 @@ def plot_episodes(episode_indices, figure_title):
     fig.suptitle(figure_title)
     plt.tight_layout(rect=[0, 0, 1, 0.95])
     plt.legend(["True", "Predicted"], loc='upper right')
+    
+    # Save the figure with the given file name
+    plt.savefig(save_name, dpi=300, bbox_inches='tight')
     plt.show()
 
-# Plot first 10 episodes in Figure 1
-plot_episodes(range(0, episodes_per_figure), "Test Episodes 1-10")
+# Plot first 10 episodes in Figure 1 and save
+plot_episodes(range(0, episodes_per_figure), "Test Episodes 1-10", "neural_network_figs/test_episodes_1_10.png")
 
-# Plot next 10 episodes in Figure 2
-plot_episodes(range(episodes_per_figure, total_episodes), "Test Episodes 11-20")
+# Plot next 10 episodes in Figure 2 and save
+plot_episodes(range(episodes_per_figure, total_episodes), "Test Episodes 11-20", "neural_network_figs/test_episodes_11_20.png")

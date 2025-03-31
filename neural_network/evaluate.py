@@ -42,6 +42,7 @@ plt.ylabel("Y Position")
 plt.title("True vs. Predicted Pendulum Positions")
 plt.legend()
 plt.grid()
+plt.savefig("neural_network_figs/true_vs_pre.png", dpi=300, bbox_inches='tight') 
 plt.show()
 
 # 2. Training vs Test loss over epochs
@@ -62,4 +63,5 @@ plt.ylabel("Loss (MSE)")
 plt.title("Training vs Test Loss Over Epochs")
 plt.legend()
 plt.grid()
+plt.savefig("neural_network_figs/loss_plot.png", dpi=300, bbox_inches='tight') 
 plt.show()

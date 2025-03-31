@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quadrotor Payload Prediction</title>
+  <link rel="stylesheet" href="style.css">
+  
+  <!-- MathJax for LaTeX rendering -->
+  <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+  <script id="MathJax-script" async
+    src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js">
+  </script>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Quadrotor Payload Prediction</h1>
+      <h2>Evan Dodani</h2>
+    </header>
+
+    <nav>
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="overview.html">Overview</a></li>
+        <li><a href="https://github.com/your-repo" target="_blank">Github</a></li>
+      </ul>
+    </nav>
+
+    <section id="introduction" class="section">
+      <h2>Introduction</h2>
+      <p>
+        This report presents an approach to predicting the payload state of a quadrotor carrying a pendulum using a Transformer-based regression model. The quadrotor system is modeled in 2D with an attached pendulum, and training data is generated from a physics-based simulator. The model processes a sequence of quadrotor states and actions to estimate the pendulum's final x and y positions.
+      </p>
+    </section>
+
+    <section id="dataset" class="section">
+      <h2>Dataset</h2>
+      <p>The dataset consists of quadrotor flight trajectories, each containing:</p>
+      <ul>
+        <li><strong>Quadrotor states (7 features)</strong>: Position (x, y), velocity (vx, vy), orientation-related states (sin(θ), cos(θ), θ_dot).</li>
+        <li><strong>Pendulum states (3 features)</strong>: Orientation-related states (sin(φ), cos(φ), φ_dot).</li>
+        <li><strong>Actions (2 features)</strong>: Control inputs applied to the quadrotor (u1, u2).</li>
+      </ul>
+    </section>
+
+    <section id="data-preprocessing" class="section">
+      <h2>Data Preprocessing</h2>
+      <p>Each episode consists of time-series data with a fixed sequence length of 10 time steps:</p>
+      <ul>
+        <li>Inputs: 7 quadrotor state features + 2 control actions.</li>
+        <li>Output: Final pendulum position computed as:</li>
+        <div class="equation">\(x_{pend} = x + L \times \cos(\phi)\)</div>
+        <div class="equation">\(y_{pend} = y + L \times \sin(\phi)\)</div>
+      </ul>
+      <p>The dataset is split into training, validation, and test sets, with shuffling applied for generalization.</p>
+    </section>
+
+    <section id="model" class="section">
+      <h2>Transformer Model</h2>
+      <h3>Architecture</h3>
+      <ul>
+        <li><strong>Input:</strong> Sequences of 10 time steps with 9 features per step.</li>
+        <li><strong>Encoding:</strong> Fully connected layer with 128-dimensional embedding + positional encoding.</li>
+        <li><strong>Transformer Encoder:</strong> 8 layers, 4 attention heads per layer.</li>
+        <li><strong>Feedforward Layer:</strong> 128-dimensional hidden layer.</li>
+        <li><strong>Output:</strong> A linear layer maps the final embedding to a 2D output (x, y).</li>
+      </ul>
+      <h3>Training</h3>
+      <ul>
+        <li><strong>Loss Function:</strong> Smooth L1 Loss (β = 0.01).</li>
+        <li><strong>Optimizer:</strong> Adam (learning rate = 0.0001, weight decay = 1e-3).</li>
+      </ul>
+    </section>
+
+    <section id="results" class="section">
+      <h2>Results</h2>
+      <p>Model performance is evaluated using test data:</p>
+      <ul>
+        <li>Test dataset consists of pre-split episodes.</li>
+        <li>Predictions are compared against ground truth using a sliding window approach.</li>
+      </ul>
+      <div style="text-align: center;">
+        <img src="path/to/test1.png" alt="Test Results 1" width="500">
+        <p><em>Figure 1: Predicted vs. Ground Truth Payload Trajectories</em></p>
+      </div>
+      <div style="text-align: center;">
+        <img src="path/to/loss_plot.png" alt="Loss Plot" width="500">
+        <p><em>Figure 2: Training and Validation Loss over 15 Epochs</em></p>
+      </div>
+    </section>
+
+    <section id="future-work" class="section">
+      <h2>Future Work</h2>
+      <ul>
+        <li><strong>Hyperparameter Optimization:</strong> Experimenting with different model depths and attention mechanisms.</li>
+        <li><strong>Extended Predictions:</strong> Forecasting multiple future states instead of only the final state.</li>
+        <li><strong>Performance Metrics:</strong> Establishing benchmarks for evaluating model variants.</li>
+      </ul>
+    </section>
+  </div>
+</body>
+</html>
