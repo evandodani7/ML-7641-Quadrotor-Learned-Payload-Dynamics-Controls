@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Proximal Policy Optimization (PPO): Math and Implementation</title>
+  <link rel="stylesheet" href="style.css">
+  <!-- MathJax for LaTeX rendering -->
+  <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+  <script id="MathJax-script" async
+    src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js">
+  </script>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Proximal Policy Optimization (PPO)</h1>
+      <h2>Dennis Anthony</h2>
+      <h2>Math and Implementation Details</h2>
+      <p>
+        This document provides a detailed explanation of the mathematical foundations and implementation behind PPO — a popular reinforcement learning algorithm—and discusses key implementation details including hyperparameter choices. The goal is to explain the the math and implementation details behind PPO.
+      </p>
+    </header>
+
+    <nav>
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="overview.html">Overview</a></li>
+        <li><a href="https://github.gatech.edu/xyang626/ML-7641-Quadrotor-Group" target="_blank">Github</a></li>
+      </ul>
+    </nav>
+
+    <section class="section" id="ppo-math">
+      <h2>1. Mathematical Foundations of PPO</h2>
+      <p>
+        Proximal Policy Optimization (PPO) is a reinforcement learning algorithm that updates a policy (a function that tells an agent what action to take in a given state) in a way that avoids making overly large changes in one step. The key idea is to optimize a <strong>surrogate objective</strong> that approximates the expected reward while constraining the update.
+      </p>
+      <p>
+        <strong>The PPO objective</strong> involves the ratio between the new policy and the old (frozen) policy:
+      </p>
+      <div class="equation">
+        \( r(\theta) = \frac{\pi_{\theta}(a|s)}{\pi_{\theta_{\text{old}}}(a|s)} \)
+      </div>
+      <p>
+        Here, <em>\(\pi_{\theta}(a|s)\)</em> is the probability of taking action <em>a</em> in state <em>s</em> under the new policy (with parameters \(\theta\)), and <em>\(\pi_{\theta_{\text{old}}}(a|s)\)</em> is the probability under the old policy.
+      </p>
+      <p>
+        The surrogate objective is defined as the minimum of two terms:
+      </p>
+      <div class="equation">
+        \( L^{CLIP}(\theta) = \mathbb{E}\left[\min\left(r(\theta)A, \; \text{clip}\left(r(\theta), 1-\epsilon, 1+\epsilon\right)A\right)\right] \)
+      </div>
+      <p>
+        Where:
+      </p>
+      <ul>
+        <li>
+          <em>A</em> is the advantage estimate—a measure of how much better (or worse) an action is compared to the average.
+        </li>
+        <li>
+          <em>\(\epsilon\)</em> is the clip range (a small number such as 0.1 or 0.2) that limits how far the new policy can deviate from the old one.
+        </li>
+      </ul>
+      <p>
+        This clipping prevents the policy update from changing too drastically, which helps maintain training stability.
+      </p>
+      <p>
+        In addition to the actor (policy) loss, PPO also minimizes a <strong>critic loss</strong> (using Mean Squared Error between the predicted value and the return) and adds an <strong>entropy bonus</strong> to encourage exploration:
+      </p>
+      <div class="equation">
+        \( L = L^{CLIP}(\theta) + c_1 \cdot L_{\text{value}}(\theta) - c_2 \cdot \text{Entropy}(\theta) + c_3 \cdot L_{\text{KL}}(\theta) \)
+      </div>
+      <p>
+        Here, \(c_1\), \(c_2\), and \(c_3\) are coefficients that balance the importance of the value loss, entropy bonus, and an optional KL penalty.
+      </p>
+      <p>
+        <strong>Key Terms:</strong>
+      </p>
+      <ul>
+        <li>
+          <strong>Advantage (A):</strong> The extra reward an action is expected to provide compared to a baseline. It helps determine if an action was good or bad.
+        </li>
+        <li>
+          <strong>Value Function:</strong> Estimates how good it is for the agent to be in a given state, i.e., the expected future reward.
+        </li>
+        <li>
+          <strong>Entropy:</strong> A measure of randomness in the policy. Higher entropy means the policy explores more.
+        </li>
+        <li>
+          <strong>KL Divergence:</strong> A measure of how one probability distribution diverges from a second, expected probability distribution. In PPO, it is used to ensure the new policy does not deviate too much from the old one.
+        </li>
+      </ul>
+    </section>
+
+    <section class="section" id="ppo-implementation">
+      <h2>2. Implementation Details of PPO</h2>
+      <p>
+        The PPO algorithm is implemented in our code using a policy network (an MLP) and the following key hyperparameters:
+      </p>
+      <ul>
+        <li>
+          <strong>Learning Rate:</strong> Controls how quickly the policy updates its parameters. In our code, we use <em>1e-4</em> or <em>3e-4</em> as a starting point.
+        </li>
+        <li>
+          <strong>Clip Range (ε):</strong> Typically set between 0.1 and 0.2, this parameter limits the ratio \(r(\theta)\) to prevent overly large updates.
+        </li>
+        <li>
+          <strong>Updates per Iteration:</strong> We run multiple epochs (e.g., 20–30) over the collected batch of trajectories to fully utilize the on-policy data.
+        </li>
+        <li>
+          <strong>Entropy Coefficient:</strong> A value (e.g., 0.1) that scales the entropy bonus; higher values encourage exploration.
+        </li>
+        <li>
+          <strong>Batch Size:</strong> The mini-batch size for gradient updates (e.g., 64), which affects the stability and speed of learning.
+        </li>
+        <li>
+          <strong>Return Calculation:</strong> Our implementation allows for Monte Carlo returns (high variance but unbiased) or Generalized Advantage Estimation (GAE) for lower variance.
+        </li>
+      </ul>
+      <p>
+        <strong>Policy Network Architecture:</strong> We use an MLP with four hidden layers of 128 neurons each. The network has a shared trunk that feeds into two separate heads:
+      </p>
+      <ul>
+        <li>
+          <strong>Actor Head:</strong> Outputs the mean of a Gaussian distribution over actions. The standard deviation is stored as a learnable parameter (initialized such that the standard deviation is about 0.5).
+        </li>
+        <li>
+          <strong>Critic Head:</strong> Outputs a scalar value estimate for the current state.
+        </li>
+      </ul>
+      <p>
+        These design choices help the agent model complex policies and state values for the challenging tasks it faces.
+      </p>
+      <p>
+        <strong>Training Data Collection:</strong> Each training iteration collects a batch of trajectories (e.g., 100 episodes) from the environment. The data is then processed (with proper padding and masking for variable-length episodes) and used to update the policy via mini-batch gradient descent.
+      </p>
+      <p>
+        <strong>Stability Measures:</strong> To ensure stable training, we:
+      </p>
+      <ul>
+        <li>
+          <strong>Use a frozen copy of the old policy</strong> to compute the ratio \(r(\theta)\).
+        </li>
+        <li>
+          <strong>Clip gradients</strong> (if necessary) to prevent runaway updates.
+        </li>
+        <li>
+          Optionally add a <strong>KL divergence penalty</strong> to further restrict how much the new policy deviates from the old one.
+        </li>
+      </ul>
+    </section>
+
+    <section class="section" id="conclusion">
+      <h2>3. Conclusion</h2>
+      <p>
+        PPO strikes a balance between making significant improvements and maintaining stability by limiting how far a policy can change in one update. Through the combination of the clipped surrogate objective, value function loss, entropy bonus, and optional KL penalty, PPO has become a popular method for tackling complex reinforcement learning problems.
+      </p>
+      <p>
+        In our implementation, careful tuning of hyperparameters such as the learning rate, clip range, weights for the reward function, and entropy coefficient is key. By understanding both the mathematical foundation and the practical considerations of implementation, we hope people can gain an appreciation of how PPO enables an agent to learn effective control policies.
+      </p>
+    </section>
+
+    <nav>
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="overview.html">Overview</a></li>
+        <li><a href="https://github.gatech.edu/xyang626/ML-7641-Quadrotor-Group" target="_blank">Github</a></li>
+      </ul>
+    </nav>
+
+    <footer>
+      <p class="note">PPO Math and Implementation Details &mdash; A comprehensive overview for researchers and non-experts alike.</p>
+    </footer>
+  </div>
+</body>
+</html>
