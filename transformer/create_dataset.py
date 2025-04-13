@@ -12,24 +12,28 @@ class TrajectoryDataset(Dataset):
         for ep_data in data:
             num_timesteps = ep_data.shape[0]
             
-            for i in range(num_timesteps - 9):  # Create sequences of length 10
-                sequence = ep_data[i:i+10, [0,1,2,3,4,5,6,10,11]]  # Extract features
-                end_state = ep_data[i+9]  # Get last state for label
-                x_pend = end_state[0] + self.L * end_state[8]  # x + L * cosphi
-                y_pend = end_state[1] + self.L * end_state[7]  # y + L * sinphi
-                label = np.array([x_pend, y_pend])
+            for i in range(num_timesteps - 9):  # Sliding window
+                sequence = ep_data[i:i+10, [0,1,2,3,4,5,6,10,11]]  # Features (quadrotor + control)
+                label_seq = []
+
+                for j in range(10):  # For each timestep in the sequence
+                    state = ep_data[i+j]
+                    x_pend = state[0] + self.L * state[8]  # x + L * cosphi
+                    y_pend = state[1] + self.L * state[7]  # y + L * sinphi
+                    label_seq.append([x_pend, y_pend])
                 
                 self.sequences.append(sequence)
-                self.labels.append(label)
+                self.labels.append(label_seq)
         
-        self.sequences = torch.tensor(np.array(self.sequences), dtype=torch.float32)
-        self.labels = torch.tensor(np.array(self.labels), dtype=torch.float32)
+        self.sequences = torch.tensor(np.array(self.sequences), dtype=torch.float32)  # [N, 10, D]
+        self.labels = torch.tensor(np.array(self.labels), dtype=torch.float32)        # [N, 10, 2]
 
     def __len__(self):
         return len(self.sequences)
 
     def __getitem__(self, idx):
         return self.sequences[idx], self.labels[idx]
+
 
 def split_dataset(csv_file, L, train_ratio=0.8, val_ratio=0.1, test_ratio=0.1, seed=42):
     # Load data

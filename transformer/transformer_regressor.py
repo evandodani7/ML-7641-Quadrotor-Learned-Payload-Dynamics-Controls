@@ -59,7 +59,9 @@ class TransformerModel(nn.Module):
         self.transformer_encoder = nn.TransformerEncoder(self.encoder_layer, num_layers=num_layers)
         
     def forward(self, x):
-        return self.transformer_encoder(x)
+        seq_len = x.size(1)
+        mask = nn.Transformer.generate_square_subsequent_mask(seq_len).to(x.device)
+        return self.transformer_encoder(x, mask=mask)
 
 class OutputDecoder(nn.Module):
     """Decodes the Transformer output embeddings back to payload states."""
@@ -84,6 +86,6 @@ class TransformerRegressor(nn.Module):
         embeddings = self.input_encoder(state_action_seq)  # Encode input
         pos_embeddings = self.pos_encoder(embeddings) # add positional encoding
         #pos_embeddings = add_time_feature(embeddings)
-        transformer_out = self.transformer(pos_embeddings)[:, -1, :]  # Take only last time step embedding
+        transformer_out = self.transformer(pos_embeddings)
         predicted_payload_state = self.output_decoder(transformer_out)  # Decode to payload state
         return predicted_payload_state
