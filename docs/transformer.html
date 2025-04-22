@@ -143,31 +143,6 @@
         <li>The median MSE curve across episodes shows the model's prediction error is generally stable over time, with variability captured by the standard deviation bands.</li>
         <li>Visual inspection of payload tip trajectories and angular velocity plots indicates that the Transformer model accurately predicts the payload's motion for a wide range of scenarios, with slight deviations.</li>
       </ul>
-      <ul>
-          <li><strong>Test Data:</strong>The test dataset is loaded from a pickle file containing pre-split episodes.</li>
-          <li><strong>Inference:</strong>For each test episode, the model predicts the payload state by processing overlapping sequences extracted in a sliding-window fashion.</li>
-          <li><strong>Visualization:</strong></li>
-              <ul>
-                  <li>For each test episode, both the ground truth payload trajectory and the model’s predicted trajectory are plotted on the same graph.</li>
-                  <div style="text-align: center;">
-                      <img src="../transformer/test2.png" alt="test2" width="500">
-                      <p><em>Figure 1: Visualization of Predicted and Ground Truth payload trajectories for Test Episodes 1 to 10</em></p>
-                  </div>
-                  <div style="text-align: center;">
-                      <img src="../transformer/test1.png" alt="test1" width="500">
-                      <p><em>Figure 2: Visualization of Predicted and Ground Truth payload trajectories for Test Episodes 11 to 20</em></p>
-                  </div>
-                  <div style="text-align: center;">
-                    <img src="../transformer/loss_plot.png" alt="loss" width="500">
-                    <p><em>Figure 3: Visualization of training loss and validation for 15 epochs</em></p>
-                </div>
-              </ul>
-      </ul>
-
-      <div class="gif-container">
-        <img src="../environments/simulation_modeled_transformer.gif" alt="Quadrotor Simulation GIF with Transformer" width="500">
-      </div>
-      
     </section>
 
     <section id="Conclusion" class="section">
