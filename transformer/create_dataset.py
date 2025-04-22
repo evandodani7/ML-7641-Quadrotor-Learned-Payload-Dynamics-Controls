@@ -18,15 +18,15 @@ class TrajectoryDataset(Dataset):
 
                 for j in range(10):  # For each timestep in the sequence
                     state = ep_data[i+j]
-                    x_pend = state[0] + self.L * state[8]  # x + L * cosphi
-                    y_pend = state[1] + self.L * state[7]  # y + L * sinphi
-                    label_seq.append([x_pend, y_pend])
+                    #x_pend = state[0] + self.L * state[8]  # x + L * cosphi
+                    #y_pend = state[1] + self.L * state[7]  # y + L * sinphi
+                    label_seq.append([state[7],state[8],state[9]])
                 
                 self.sequences.append(sequence)
                 self.labels.append(label_seq)
         
         self.sequences = torch.tensor(np.array(self.sequences), dtype=torch.float32)  # [N, 10, D]
-        self.labels = torch.tensor(np.array(self.labels), dtype=torch.float32)        # [N, 10, 2]
+        self.labels = torch.tensor(np.array(self.labels), dtype=torch.float32)        # [N, 10, 3]
 
     def __len__(self):
         return len(self.sequences)

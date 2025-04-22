@@ -41,9 +41,9 @@ class InputEncoder(nn.Module):
         
     def forward(self, x):
         x = self.fc(x)  # (B, 10, embedding_dim)
-        x = x.unsqueeze(1)  # Reshape to (B, 1, 10, embedding_dim) for BatchNorm2d
+        x = x.unsqueeze(1)  # Reshape to (B, 1, 100, embedding_dim) for BatchNorm2d
         x = self.batchnorm(x)  # Normalize across the sequence
-        x = x.squeeze(1)  # Back to (B, 10, embedding_dim)
+        x = x.squeeze(1)  # Back to (B, 100, embedding_dim)
         return x
     
 class TransformerModel(nn.Module):

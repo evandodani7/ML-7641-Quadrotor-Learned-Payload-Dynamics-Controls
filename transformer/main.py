@@ -16,16 +16,16 @@ print(f"Using device: {device}")
 # Hyperparameters
 csv_file = "trajectory.csv" 
 L = 0.75
-batch_size = 128
+batch_size = 32
 learning_rate = 0.0002
-num_epochs = 75
+num_epochs = 50
 embedding_dim = 128
 num_heads = 8
 print(num_heads)
 num_layers = 16
 ff_dim = 128
 state_action_dim = 9  # Features in the dataset (x,y,vx,vy,Sintheta,Costheta,thetadot,u1,u2)
-payload_dim = 2       # Output (x_payload, y_payload)
+payload_dim = 3       # Output (x_payload, y_payload)
 
 # Load datasets
 train_dataset, val_dataset, test_data, train_data = split_dataset(csv_file, L)
@@ -58,6 +58,7 @@ best_val_loss = float("inf")
 best_model_path = "best_model.pth"
 
 for epoch in range(num_epochs):
+    learning_rate*=(0.99**epoch)
     model.train()
     train_loss = 0
     for sequences, labels in train_loader:
