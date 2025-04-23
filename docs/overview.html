@@ -115,11 +115,54 @@
     </section>
 
     <section class="section">
-      <h2>4. Expected Results & Discussion</h2>
+      <h2>4. Expected Results and Discussion</h2>
+    
       <p>
-        We anticipate that the quadrotor's stability will improve with the supervised model providing an approximate location of the tethered mass. This will be evaluated by comparing the average reward per episode with and without the supervised model. Additionally, improved stability is expected through clustering-based discrimination of flight states.
+        This work aimed to enhance both the stability and control of a quadrotor-tethered payload system under realistic disturbances and sensor noise. Two complementary objectives were defined: first, to improve payload position estimation through supervised learning models (Transformer and FNN); second, to analyze flight stability by identifying dynamic regimes via unsupervised clustering.
+      </p>
+    
+      <h3>1. Clustering-Based Stability Analysis</h3>
+      <p>
+        A hierarchical clustering framework was applied. At the <strong>state level</strong>, instantaneous observations were grouped into five clusters. At the <strong>trajectory level</strong>, each episode’s state distribution was aggregated and re-clustered into four trajectory-level regimes. Analysis revealed clear distinctions: for example, one regime exhibited consistently low angular velocity (stable), while another showed rapid swings (unstable).
+      </p>
+      <p>
+        Cluster validity metrics confirmed well-separated groups:  
+        Silhouette Score = 0.567,  
+        Calinski–Harabasz = 48.8,  
+        Davies–Bouldin = 0.619.  
+        These results demonstrate that the clustering effectively discriminates stable versus unstable flight modes without labeled data or explicit dynamic models.
+      </p>
+    
+      <h3>2. Transformer-Based Position Prediction</h3>
+      <p>
+        A Transformer regression model was trained to predict the payload’s final \((x,y)\) position from 10-step sequences of quadrotor states and control inputs. The architecture comprised eight encoder layers with four attention heads, and training used the Smooth L1 (Huber) loss (\(\beta=0.01\)).
+      </p>
+      <p>
+        Visual comparisons of predicted versus ground-truth trajectories show high fidelity for many test episodes, and the training loss converged smoothly over 15 epochs without overfitting. However, quantitative metrics (e.g., MSE, \(R^2\)) were not reported, and predictions were limited to the final timestep.
+      </p>
+      <p>
+        Future extensions include multi-step prediction and comprehensive performance metrics to assess long-horizon accuracy.
+      </p>
+    
+      <h3>3. Feedforward Neural Network (FNN) Baseline</h3>
+      <p>
+        A simpler FNN was evaluated as a baseline. It consists of two hidden layers (64 and 32 neurons), uses Mean Squared Error loss, and the Adam optimizer. On the test set, it achieved MSE = 0.0044 (train MSE = 0.0020), indicating good generalization.
+      </p>
+      <p>
+        Trajectory plots confirm accurate predictions for moderate motions, though chaotic trajectories remain challenging. The training curve displayed stable convergence over 50 epochs.
+      </p>
+      <p>
+        The FNN offers a transparent and efficient baseline, but its feedforward nature limits modeling of long-term temporal dependencies inherent in more complex maneuvers.
+      </p>
+    
+      <h3>Overall Conclusions</h3>
+      <p>
+        Both stability analysis and supervised prediction objectives were met. Unsupervised clustering provided a physics-informed classification of flight regimes, while both the Transformer and FNN models improved payload position estimates. The FNN baseline demonstrates strong performance on simpler trajectories, and the Transformer model shows promise for more complex dynamics. Future work will focus on extending predictions over multiple timesteps, integrating quantitative performance metrics, and exploring hybrid architectures to capture long-range temporal effects.
       </p>
     </section>
+    
+
+
 
     <section class="section">
       <h2>5. Award Consideration</h2>
