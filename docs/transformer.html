@@ -50,7 +50,7 @@
     <p><strong>Sequence Extraction:</strong> For every episode, the code slides a window of length 10 (i.e., the horizon length) over the trajectory. For each window:</p>
     <ul>
         <li>The input sequence is built by extracting 9 features (7 quadrotor states and 2 actions) for every time step.</li>
-        <li>The input sequence is built by extracting 3 features (3 Pendulum states) for every time step.</li>
+        <li>The output sequence is built by extracting 3 features (3 Pendulum states) for every time step.</li>
     </ul>
     <p><strong>Batching and Shuffling:</strong>The dataset is split into training, validation, and test sets based on unique episodes. The episodes are shuffled (with a fixed seed for reproducibility) before splitting, and the training data is later batched using PyTorch’s DataLoader</p>
     </section>
@@ -73,7 +73,7 @@
               <li><strong>Number of Heads:</strong> Each layer uses 8 attention heads.</li>
               </ul>
           <li><strong>Feedforward Network:</strong> The dimension of the feedforward network is set to 128.</li>
-          <li><strong>Horizon Length</strong>The model processes sequences of length 10, and only the final time step embedding is used for prediction.</li>
+          <li><strong>Horizon Length:</strong>The model processes sequences of length 10, and only the final time step embedding is used for prediction.</li>
       </ul>
       <h3>Output and Training</h3>
       <ul>
@@ -128,11 +128,11 @@
         <li><strong>Visualization:</strong>These plots help evaluate how well the model captures the payload's swing dynamics.</li>
         <ul>
           <li>For the 20 test episodes, the predicted and true 𝜙_dot values were plotted together.</li>
-          <div style="text-align: center;"></div>
+          <div style="text-align: center;">
             <img src="../transformer/pred_vs_true_phi_dot_final_1.png" alt="predphidot1" width="500">
             <p><em>Figure 5: Visualization of Predicted and Ground Truth Phi_dot for Test Episodes 1 to 10 </em></p>
           </div>
-          <div style="text-align: center;"></div>
+          <div style="text-align: center;">
             <img src="../transformer/pred_vs_true_phi_dot_final_2.png" alt="predphidot2" width="500">
             <p><em>Figure 6: Visualization of Predicted and Ground Truth Phi_dot for Test Episodes 11 to 20 </em></p>
           </div>
