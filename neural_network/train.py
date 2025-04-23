@@ -8,9 +8,11 @@ from NN_model import PendulumPredictor
 import numpy as np
 
 # ----- Hyperparameters -----
-learning_rate = 1e-3
+# learning_rate = 1e-3  #  for 2 hidden layer model
+learning_rate = 1e-4
 num_epochs = 50
 batch_size = 64
+# weight_decay  = 1e-4  # if we wanted to use weight decay AKA L2 regularization (its basically ridge regression, it stops the weights from being too large to help stop overfitting. In other words, it stops the MSE loss from being too low and overfitting. (remember the 3D overlapping loss plots).
 
 # Initialize loss history lists
 loss_history = []      # Training loss per epoch
@@ -39,7 +41,10 @@ test_loader  = DataLoader(test_dataset, batch_size=batch_size, shuffle=False)
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
 model = PendulumPredictor().to(device)
-criterion = nn.MSELoss()
+# criterion = nn.MSELoss()  # MSE loss works well
+criterion = torch.nn.SmoothL1Loss()  # smooth L1
+
+# optimizer = optim.Adam(model.parameters(), lr=learning_rate, weight_decay=weight_decay)  # for L2 regularization
 optimizer = optim.Adam(model.parameters(), lr=learning_rate)
 
 # ----- Training Loop -----
