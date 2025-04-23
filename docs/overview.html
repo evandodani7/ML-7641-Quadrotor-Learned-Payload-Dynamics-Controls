@@ -50,7 +50,21 @@
           Tethered payload systems are common in aerial transport, yet stabilizing these systems remains an unsolved problem in real-world applications. Traditional control methods, which are largely model-based, struggle with the uncertainties introduced by real-world conditions. We believe that adaptive, learning-based methods can significantly improve the reliability, robustness, and efficiency of drone-based delivery systems.
         </p>
       </article>
-    </section>
+      <article>
+        <h3>2.3 Literature Review</h3>
+        <p>
+          Stabilizing quadrotors carrying suspended payloads<sup>[1][2]</sup> is a longstanding challenge due to the system's underactuated and nonlinear dynamics<sup>[3][4]</sup>. Traditional control techniques often struggle with disturbances and time-varying behavior, especially in real-world environments where analytic modeling becomes impractical. To address this, reinforcement learning (RL) methods<sup>[7]</sup> such as Proximal Policy Optimization (PPO)<sup>[8]</sup> have emerged as promising tools. These algorithms can learn control policies through trial and error, adapting to complex environments without relying on predefined models. Prior work has demonstrated RL’s capacity to handle aggressive maneuvers and maintain stability under uncertainty.
+        </p>
+        <p>
+          Alongside RL, supervised learning techniques like neural networks<sup>[9]</sup> and transformers<sup>[10]</sup> are increasingly used to predict future states of UAV systems based on past observations. These models capture temporal patterns in sequential data, making them useful for estimating latent variables like payload positions. Such predictions can enhance control by providing smoother, more informed actions, especially when direct measurements are noisy or unavailable<sup>[11][12]</sup>.
+        </p>
+        <p>
+          Unsupervised learning also plays a key role in analyzing system behavior. Clustering algorithms<sup>[13]</sup>, especially KMeans, have been used to categorize drone trajectories based on dynamic characteristics. These methods enable the discovery of stable versus unstable states, helping to diagnose performance and inform control strategies. When combined with physical insights, clustering provides a lightweight but powerful framework for understanding complex behavior without explicit supervision<sup>[14][15]</sup>.
+        </p>
+        <p>
+          Recent trends highlight the growing importance of hybrid approaches that blend physics-based modeling with machine learning. These methods aim to retain the interpretability and structure of classical dynamics while leveraging data-driven adaptability. Together, these directions offer a robust foundation for improving quadrotor stability and control in real-world scenarios.
+        </p>
+      </article>
 
     <section class="section">
       <h2>3. Methods</h2>
@@ -72,6 +86,9 @@
         </p>
         <p class="learn-more">
           <a href="environment.html">Learn More: Environment</a>
+        </p>
+        <p class="learn-more">
+          <a href="ppo.html">Learn More: PPO Math and Implementation</a>
         </p>
       </article>
       <article>
@@ -114,11 +131,19 @@
     <section class="section">
       <h2>References</h2>
       <ol>
-        <li>J. Saunders, S. Saeedi, and W. Li, “Autonomous aerial robotics for package delivery: A technical review,” <em>Journal of Field Robotics</em>, vol. 41, no. 1, pp. 3–49, 2024.</li>
-        <li>M. N. Marques, S. A. Magalhães, F. N. Dos Santos, and H. S. Mendonça, “Tethered unmanned aerial vehicles—a systematic review,” <em>Robotics</em>, vol. 12, no. 4, p. 117, 2023.</li>
-        <li>J. Hwangbo, I. Sa, R. Siegwart, and M. Hutter, “Control of a quadrotor with reinforcement learning,” <em>IEEE Robotics and Automation Letters</em>, vol. 2, no. 4, pp. 2096–2103, 2017.</li>
-        <li>R. Giorgiani do Nascimento, K. Fricke, and F. Viana, “Quadcopter control optimization through machine learning,” in <em>AIAA Scitech 2020 Forum</em>, 2020, p. 1148.</li>
-        <li>S. Tankasala and M. Pryor, “Accelerating trajectory generation for quadrotors using transformers,” in <em>Learning for Dynamics and Control Conference</em>, PMLR, 2023, pp. 600–611.</li>
+        <li>Xian, Bin, and Sen Yang. "Robust tracking control of a quadrotor unmanned aerial vehicle-suspended payload system." <em>IEEE/ASME Transactions on Mechatronics</em> 26.5 (2020): 2653-2663.</li>
+        <li>Omar, Hanafy M., et al. "Recent advances and challenges in controlling quadrotors with suspended loads." <em>Alexandria Engineering Journal</em> 63 (2023): 253-270.</li>
+        <li>Erasmus, A. P. <em>Stabilization of a rotary wing unmanned aerial vehicle with an unknown suspended payload</em>. Diss. Stellenbosch: Stellenbosch University, 2020.</li>
+        <li>Johnson, Nicholas A., and William Singhose. "Dynamics and modeling of a quadrotor with a suspended payload." <em>2018 Applied Aerodynamics Conference</em>. 2018.</li>
+        <li>Kaelbling, Leslie Pack, Michael L. Littman, and Andrew W. Moore. "Reinforcement learning: A survey." <em>Journal of artificial intelligence research</em> 4 (1996): 237-285.</li>
+        <li>Schulman, John, et al. "Proximal policy optimization algorithms." <em>arXiv preprint</em> arXiv:1707.06347 (2017).</li>
+        <li>Yegnanarayana, Bayya. <em>Artificial neural networks</em>. PHI Learning Pvt. Ltd., 2009.</li>
+        <li>Khan, Salman, et al. "Transformers in vision: A survey." <em>ACM computing surveys (CSUR)</em> 54.10s (2022): 1-41.</li>
+        <li>R. Giorgiani do Nascimento, K. Fricke, and F. Viana, "Quadcopter control optimization through machine learning," in <em>AIAA Scitech 2020 Forum</em>, 2020, p. 1148.</li>
+        <li>S. Tankasala and M. Pryor, "Accelerating trajectory generation for quadrotors using transformers," in <em>Learning for Dynamics and Control Conference</em>, PMLR, 2023, pp. 600–611.</li>
+        <li>Xu, Rui, and Donald Wunsch. "Survey of clustering algorithms." <em>IEEE Transactions on neural networks</em> 16.3 (2005): 645-678.</li>
+        <li>Brust, Matthias R., Mustafa İlhan Akbaş, and Damla Turgut. "VBCA: A virtual forces clustering algorithm for autonomous aerial drone systems." <em>2016 Annual IEEE Systems Conference (SysCon)</em>. IEEE, 2016.</li>
+        <li>Alsolami, Fawaz, et al. "Development of self-synchronized drones’ network using cluster-based swarm intelligence approach." <em>IEEE Access</em> 9 (2021): 48010-48022.</li>
       </ol>
     </section>
 

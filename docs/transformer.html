@@ -50,10 +50,7 @@
     <p><strong>Sequence Extraction:</strong> For every episode, the code slides a window of length 10 (i.e., the horizon length) over the trajectory. For each window:</p>
     <ul>
         <li>The input sequence is built by extracting 9 features (7 quadrotor states and 2 actions) for every time step.</li>
-        <li>The label is generated using the final state of the sequence where the payload’s position is computed as:</li>
-        <div class="equation">\(x_{pend} = x + L \times \cos(\phi)\)</div>
-        <div class="equation">\(y_{pend} = y + L \times \sin(\phi)\)</div>
-        <p>Here, <strong>L</strong> is a constant representing the pendulum length.</p>
+        <li>The output sequence is built by extracting 3 features (3 Pendulum states) for every time step.</li>
     </ul>
     <p><strong>Batching and Shuffling:</strong>The dataset is split into training, validation, and test sets based on unique episodes. The episodes are shuffled (with a fixed seed for reproducibility) before splitting, and the training data is later batched using PyTorch’s DataLoader</p>
     </section>
@@ -72,53 +69,93 @@
       <ul>
           <li><strong>Layers and Heads:</strong></li>
               <ul>
-              <li><strong>Number of Layers:</strong> 8 Transformer encoder layers.</li>
-              <li><strong>Number of Heads:</strong> Each layer uses 4 attention heads.</li>
+              <li><strong>Number of Layers:</strong> 16 Transformer encoder layers.</li>
+              <li><strong>Number of Heads:</strong> Each layer uses 8 attention heads.</li>
               </ul>
           <li><strong>Feedforward Network:</strong> The dimension of the feedforward network is set to 128.</li>
-          <li><strong>Horizon Length</strong>The model processes sequences of length 10, and only the final time step embedding is used for prediction.</li>
+          <li><strong>Horizon Length:</strong>The model processes sequences of length 10, and only the final time step embedding is used for prediction.</li>
       </ul>
       <h3>Output and Training</h3>
       <ul>
-          <li><strong>Prediction:</strong> The output decoder is a linear layer that maps the final embedding to a 2-dimensional payload state (x and y positions).</li>
+          <li><strong>Prediction:</strong> The output decoder is a linear layer that maps the final embedding to a 3-dimensional pendulum states (sin(φ),cos(φ),φ_dot).</li>
           <li><strong>Loss Function:</strong> The model is trained using the Smooth L1 Loss with a beta value of 0.01. Initially we tried MSE loss, but the performnace was poor.</li>
           <li><strong>Optimizer:</strong> Adam optimizer is used with a learning rate of 0.0001 and a weight decay of 1e-3.</li>
       </ul>
     </section>
 
     <section id="results" class="section">
-      <h2>Results</h2>
-      <p><strong>Test Setup and Visualization:</strong></p>
+      <h2>Results and Metrics</h2>
+      <p>To evaluate the performance of the trained Transformer model, we conducted a series of tests and visualizations:</p>
+      <p><strong>1. MSE vs. Timestep Across Test Episodes</strong></p>
       <ul>
-          <li><strong>Test Data:</strong>The test dataset is loaded from a pickle file containing pre-split episodes.</li>
-          <li><strong>Inference:</strong>For each test episode, the model predicts the payload state by processing overlapping sequences extracted in a sliding-window fashion.</li>
-          <li><strong>Visualization:</strong></li>
-              <ul>
-                  <li>For each test episode, both the ground truth payload trajectory and the model’s predicted trajectory are plotted on the same graph.</li>
-                  <div style="text-align: center;">
-                      <img src="../transformer/test2.png" alt="test2" width="500">
-                      <p><em>Figure 1: Visualization of Predicted and Ground Truth payload trajectories for Test Episodes 1 to 10</em></p>
-                  </div>
-                  <div style="text-align: center;">
-                      <img src="../transformer/test1.png" alt="test1" width="500">
-                      <p><em>Figure 2: Visualization of Predicted and Ground Truth payload trajectories for Test Episodes 11 to 20</em></p>
-                  </div>
-                  <div style="text-align: center;">
-                    <img src="../transformer/loss_plot.png" alt="loss" width="500">
-                    <p><em>Figure 3: Visualization of training loss and validation for 15 epochs</em></p>
-                </div>
-              </ul>
+        <li><strong>Method:</strong> For each test episode, the Mean Squared Error (MSE) was computed between the predicted and true positions of the payload tip over time.</li>
+        <li><strong>Computation:</strong> The predicted payload tip position was reconstructed using the quadrotor's base position and the predicted sine and cosine of the payload's angle, according to:</li>
+        <div class="equation">\(x_{pend} = x + L \times \cos(\phi)\)</div>
+        <div class="equation">\(y_{pend} = y + L \times \sin(\phi)\)</div>
+        <li><strong>Visualization:</strong></li>
+          <ul>
+            <li>MSE over time was plotted for 5 randomly selected test episodes to qualitatively assess prediction consistency</li>
+            <div style="text-align: center;">
+              <img src="../transformer/mse_vs_time_five_episodes_subplot_xy.png" alt="msetest5xy" width="750">
+              <p><em>Figure 1: MSE over time was plotted for 5 randomly selected test episodes </em></p>
+            </div>
+            <li>Additionally, across all test episodes, the median MSE and ±1 standard deviation were plotted to capture overall performance trends and variability over time.</li>
+            <div style="text-align: center;">
+              <img src="../transformer/median_std_mse_vs_time_xy.png" alt="medianmsetestxy" width="500">
+              <p><em>Figure 2: The median MSE and ±1 standard deviation across all 20 test episodes </em></p>
+            </div>
+          </ul>
+      </ul>
+      <p><strong>2. Predicted vs. True Payload Trajectories</strong></p>
+      <ul>
+        <li><strong>Method:</strong>Using the model's predicted cos(θ) and sin(θ) values, the payload tip's (x,y) positions were reconstructed and compared against the ground truth payload trajectories.</li>
+        <li><strong>Visualization:</strong></li>
+        <ul>
+          <li>Predicted and true payload trajectories were plotted together for qualitative comparison, assessing how closely the predicted trajectory follows the true one.</li>
+          <div style="text-align: center;">
+            <img src="../transformer/pred_vs_true_payload_trajectories_final_1.png" alt="predtraj1" width="500">
+            <p><em>Figure 3: Visualization of Predicted and Ground Truth payload trajectories for Test Episodes 1 to 10 </em></p>
+          </div>
+          <div style="text-align: center;">
+            <img src="../transformer/pred_vs_true_payload_trajectories_final_2.png" alt="predtraj2" width="500">
+            <p><em>Figure 4: Visualization of Predicted and Ground Truth payload trajectories for Test Episodes 11 to 20 </em></p>
+          </div>
+        </ul>
+      </ul>
+      <p><strong>3. Predicted vs. True Payload Angular Velocity</strong></p>
+      <ul>
+        <li><strong>Method:</strong>We also compared the predicted and true angular velocity 𝜙_dot (payload swing rate) over time for each test episode.</li>
+        <li><strong>Visualization:</strong>These plots help evaluate how well the model captures the payload's swing dynamics.</li>
+        <ul>
+          <li>For the 20 test episodes, the predicted and true 𝜙_dot values were plotted together.</li>
+          <div style="text-align: center;">
+            <img src="../transformer/pred_vs_true_phi_dot_final_1.png" alt="predphidot1" width="500">
+            <p><em>Figure 5: Visualization of Predicted and Ground Truth Phi_dot for Test Episodes 1 to 10 </em></p>
+          </div>
+          <div style="text-align: center;">
+            <img src="../transformer/pred_vs_true_phi_dot_final_2.png" alt="predphidot2" width="500">
+            <p><em>Figure 6: Visualization of Predicted and Ground Truth Phi_dot for Test Episodes 11 to 20 </em></p>
+          </div>
+        </ul>
+      </ul>
+      <p><strong>4. performance Summary</strong></p>
+      <ul>
+        <li>The median MSE curve across episodes shows the model's prediction error is generally stable over time, with variability captured by the standard deviation bands.</li>
+        <li>Visual inspection of payload tip trajectories and angular velocity plots indicates that the Transformer model accurately predicts the payload's motion for a wide range of scenarios, with slight deviations.</li>
       </ul>
     </section>
 
-    <section id="future-work" class="section">
-      <h2>Future Work</h2>
-      <p>Future extensions of this work will focus on</p>
-      <ul>
-        <li><strong>Hyperparameter Analysis:</strong> Exploring the impact of different model sizes, numbers of layers, attention heads, and horizon lengths on performance.</li>
-        <li><strong>Extended Predictions:</strong> Instead of predicting only the current (final) state of the pendulum, the model could be adapted to output multiple future payload states.</li>
-        <li><strong>performance Metric:</strong> Introduce performance metric, in order to compare different versions of our model against each other</li>
-      </ul>
+    <section id="Conclusion" class="section">
+      <h2>Pendulum Stabilization using partial state feedback and transformer model</h2>
+      <div class="gif-container">
+        <img src="../environments/simulation_modeled_transformer.gif" alt="Quadrotor Simulation GIF with Transformer" width="500">
+        <p><em>Figure 7: Visualizing RL trained Policy with partial state observability and transformer model</em></p>
+      </div>
+      <p>In the final stage of our experiments, we trained a reinforcement learning (RL) policy using only the quadrotor base states as direct feedback, while relying on the Transformer model to predict the payload (pendulum) states. These predicted states were then fed back to the RL policy to enable payload stabilization.
+
+        The training results demonstrate that even with modeled (predicted) payload information instead of true payload states, the RL policy was able to learn an effective control strategy. As seen in the reward curve, the agent steadily improved its performance over epochs, eventually achieving high and consistent rewards. This highlights the Transformer model’s predictive accuracy and its practical usefulness for feedback in a closed-loop RL setup.
+        
+        Overall, this experiment validates the feasibility of combining a learned dynamics model with reinforcement learning, where direct access to all true states may not always be available.</p>
     </section>
   </div>
 </body>
