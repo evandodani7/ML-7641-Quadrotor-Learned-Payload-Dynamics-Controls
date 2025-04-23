@@ -93,7 +93,7 @@ def create_sliding_windows(inputs_df, labels_df, window_size=10):
                 # Slicing rows using standard Python slicing (iloc).
                 window = ep_inputs.iloc[i:i+window_size, feature_columns].values
                 # The label is taken from the last time step of the window.
-                label = ep_labels.iloc[i+window_size-1, 1:3].values  # label_x and label_y are at columns 1 and 2
+                label = ep_labels.iloc[i+window_size-1, 1:3].values  # label_x and label_y are at columns 1 and 2, takes only the last rows values
                 X_windows.append(window)
                 y_windows.append(label)
     
