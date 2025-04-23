@@ -152,13 +152,12 @@
     <section id="future-work" class="section">
       <h2>Results and Future Work</h2>
       <p>Based on the results obtained, the model's performance appears strong for simple trajectories but begins to break down for more complex, chaotic ones. In test evaluation the complex trajectories exhibit outliers showing significantly decreased prediction accuracy. With a test Mean Squared Error (MSE) of 0.0044 and a training MSE of 0.0020, the model does a good job of minimizing error, especially considering the output data's range of ~1.5. These MSE values indicate that the model is effectively capturing the general trend and dynamics of the pendulum's motion. The fact that the training MSE is lower than the test MSE is expected; however, the gap between the two is not large, which suggests that the model is generalizing well to unseen data, in other words it is not overfitting.</p>
-      <p>Minimizing the model's outliers will be a key focus for further improving the robustness of the predictions. The occasional outliers in the trajectory plots could indicate that the model may not be sufficiently robust to handle edge cases or rare patterns in the data, or that it is sensitive to fluctuations in the input features. To improve prediction accuracy on complicated trajectories, firstly we will increase training data size so there are more complicated trajectories to train on. Next, we will consider implementing regularization techniques, such as dropout or L2 weight decay, to further improve generalization. Another viable option is to increasing the number of hidden layers or neurons, to enhance the model's capacity to learn the underlying data distribution. Overall, the model's performance is solid for test trajectory prediction, and overfitting does not appear to be a significant issue. </p>
+
+      <p>Different architectures were tested such as a 3rd hidden layer and more depth in the neural network. These additions did not output a lower test loss than the current architecture. Additionally, different loss functions were tested, with Smooth L1 loss being a close 2nd. However, MSE was chosen due to its heavy weighting of outliers, while Smooth L1 was too lenient on the model and caused worse prediction for complex trajectories. L2 regularization and dropout were also tried with no improvement of accuracy. For a real-time drone system, the simpler the model the better, which is why the current architecture was chosen.</p>
       <p>Potential improvements include:</p>
       <ul>
-        <li><strong>Alternative Loss Functions:</strong> Testing Huber or Log-Cosh loss for robustness.</li>
-        <li><strong>Hyperparameter Tuning:</strong> Experimenting with different architectures.</li>
-        <li><strong>Regularization:</strong> Implementing dropout or L2 weight decay.</li>
-        <li><strong>Advanced Architectures:</strong> Exploring LSTMs for handling sequential dependencies.</li>
+        <li><strong>Alternative Loss Functions:</strong> Testing Log-Cosh loss for robustness.</li>
+        <li><strong>Advanced Architectures:</strong> Exploring LSTMs or RNNs for handling sequential dependencies.</li>
       </ul>
     </section>
   </div>
