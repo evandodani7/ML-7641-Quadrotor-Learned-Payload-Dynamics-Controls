@@ -125,7 +125,7 @@
     
       <h3>1. Clustering-Based Stability Analysis</h3>
       <p>
-        A hierarchical clustering framework was applied. At the <strong>state level</strong>, instantaneous observations were grouped into five clusters. At the <strong>trajectory level</strong>, each episode’s distribution over those states was aggregated and re-clustered into four trajectory-level regimes. Analysis revealed clear distinctions: for example, one regime exhibited consistently low angular velocity (stable), while another showed rapid swings (unstable).
+        A hierarchical clustering framework was applied. At the state level, instantaneous observations were grouped into five clusters. At the trajectory level, each episode’s distribution over those states was aggregated and re-clustered into four trajectory-level regimes. Analysis revealed clear distinctions: for example, one regime exhibited consistently low angular velocity (stable), while another showed rapid swings (unstable).
       </p>
       <p>
         Cluster validity metrics confirmed well-separated groups:  
@@ -137,7 +137,7 @@
     
       <h3>2. Transformer-Based Position Prediction</h3>
       <p>
-        A Transformer regression model was trained to predict the payload’s position from sequences of quadrotor states and control inputs. The architecture comprised eight encoder layers with four attention heads, and training used the Smooth L1 (Huber) loss beta = 0.01. Input windows spanned 10 timesteps, and the model was evaluated on both single-step and multi-step horizons.
+        A Transformer regression model was trained to predict the payload’s position from sequences of quadrotor states and control inputs. The architecture comprised eight encoder layers with four attention heads, and training used the Smooth L1 (Huber) loss (beta = 0.01). Input windows spanned 10 timesteps, and the model was evaluated on both single-step and multi-step horizons.
       </p>
       <p>
         Quantitative evaluation—using test MSE and MAE—demonstrated high accuracy across multiple prediction horizons. Trajectory plots show close alignment between predicted and ground-truth paths for most episodes, and the training curve converged smoothly without overfitting.
@@ -154,9 +154,9 @@
         Trajectory plots confirm accurate predictions for moderate motions, though chaotic trajectories remain challenging. The training curve displayed stable convergence over 50 epochs. While this FNN offers transparency and efficiency, its feedforward nature limits modeling of long-term temporal dependencies.
       </p>
     
-      <h3>Overall Conclusions</h3>
+      <h3>Final Thoughts</h3>
       <p>
-        Both stability analysis and supervised prediction objectives were met. Unsupervised clustering provided a physics-informed classification of flight regimes, while both the FNN and Transformer models improved payload position estimation. Looking ahead, hybrid and ensemble approaches hold promise for capturing complex, long-range dependencies and further enhancing prediction robustness.
+        Both stability analysis and supervised prediction objectives were met. Unsupervised clustering provided a highly accurate, physics-informed classification of flight regimes, and both the FNN and Transformer models effectively performed payload position estimation, with the transformer model outputting much more precise trajectories. The transformer model had great generalization for complex trajectories, while the FNN broke down. Looking ahead, computational cost should be taken into account for use on real-time drone systems. Lastly, hybrid and ensemble approaches hold promise for capturing complex, long-range dependencies and further enhancing prediction robustness.
       </p>
     </section>
     
