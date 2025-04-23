@@ -156,7 +156,7 @@
     
       <h3>Final Thoughts</h3>
       <p>
-        Both stability analysis and supervised prediction objectives were met. Unsupervised clustering provided a highly accurate, physics-informed classification of flight regimes, and both the FNN and Transformer models effectively performed payload position estimation, with the transformer model outputting much more precise trajectories. The transformer model had great generalization for complex trajectories, while the FNN broke down. Looking ahead, computational cost should be taken into account for use on real-time drone systems. Lastly, hybrid and ensemble approaches hold promise for capturing complex, long-range dependencies and further enhancing prediction robustness.
+        Both stability analysis and supervised prediction objectives were met. Unsupervised clustering provided a highly accurate, physics-informed classification of flight regimes, and both the FNN and Transformer models effectively performed payload position estimation, with the transformer model outputting much more precise trajectories. The transformer model had great generalization for complex trajectories, while the FNN broke down. In terms of the FNN, different activation functions can still be explored such as LogCosh to disrupt outliers, and it would be worth exploring LSTMs for better temporal learning. Looking ahead, computational cost should be taken into account for use on real-time drone systems. Lastly, hybrid and ensemble approaches hold promise for capturing complex, long-range dependencies and further enhancing prediction robustness.
       </p>
     </section>
     
