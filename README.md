@@ -66,5 +66,3 @@ ML-7641-Quadrotor-Group/
 ├── .gitignore              # Files to be ignored by git
 └── README.md               # Project description and instructions
 ```
-
-## Methods
