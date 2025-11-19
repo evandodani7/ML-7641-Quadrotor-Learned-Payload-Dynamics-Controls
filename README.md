@@ -1,6 +1,7 @@
-# ML-7641 Quadrotor Group
+## ML-7641 Quadrotor Group
 
-This repository is created for ML 7641 course project in Spring 2025. [Project Page Link](https://github.gatech.edu/pages/xyang626/ML-7641-Quadrotor-Group/docs/index.html)
+This repository is created for ML 7641 course project in Spring 2025.
+## [Project Page Link](https://github.gatech.edu/pages/xyang626/ML-7641-Quadrotor-Group/docs/index.html)
 
 ## Table of Contents
 - [Project Overview](#project-overview)
